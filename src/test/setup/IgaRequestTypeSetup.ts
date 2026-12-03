@@ -6,6 +6,8 @@ import {
   autoSetupPolly,
   setupPollyRecordingContext,
 } from '../../utils/AutoSetupPolly';
+import { RequestFormSkeleton } from '../../api/cloud/iga/IgaRequestFormApi';
+import { stageRequestForm } from './SharedSetup';
 
 const EXAMPLE_SCHEMAS: RequestTypeSchemas = {
   common: [
@@ -369,6 +371,33 @@ export const requestType6: IgaRequestTypeApi.RequestTypeSkeleton = {
   },
 };
 
+export const requestType7: IgaRequestTypeApi.RequestTypeSkeleton = {
+  id: '53fe3a98-a93f-4daf-a84d-78c398a4cbab',
+  displayName: 'test_request_type_7',
+  workflow: {}
+};
+
+const formId7 = 'fd109710-a56e-4e90-b6f1-ba79ca3931ba';
+
+export const requestForm7: RequestFormSkeleton = {
+  id: formId7,
+  name: 'test_request_form_7',
+  type: 'request',
+  description: 'This is a test request form',
+  categories: {
+    applicationType: null,
+    objectType: null,
+    operation: 'create',
+  },
+  form: {},
+  assignments: [
+    {
+      formId: formId7,
+      objectId: `requestType/${requestType7.id}`,
+    },
+  ],
+};
+
 export async function stageRequestType(
   type: IgaRequestTypeApi.RequestTypeSkeleton,
   createNew = false
@@ -413,6 +442,10 @@ export function setup() {
       await stageRequestType(requestType5, true);
       // setup requestType6 - delete if exists, then create
       await stageRequestType(requestType6, true);
+      // setup requestType7 - delete if exists, then create
+      await stageRequestType(requestType7, true);
+      // setup requestForm7 - delete if exists, then create
+      await stageRequestForm(requestForm7, true);
     }
   });
   // in recording mode, delete test data after recording
@@ -424,6 +457,8 @@ export function setup() {
       await stageRequestType(requestType4);
       await stageRequestType(requestType5);
       await stageRequestType(requestType6);
+      await stageRequestForm(requestForm7);
+      await stageRequestType(requestType7);
     }
   });
 }

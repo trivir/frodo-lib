@@ -154,7 +154,7 @@ describe('IgaRequestTypeOps', () => {
       test(`1: Export existing request type by ID with string arrays`, async () => {
         const response = await IgaRequestTypeOps.exportRequestType({
           typeId: TestData.requestType2.id,
-          options: { onlyCustom: false, useStringArrays: true },
+          options: { deps: false, onlyCustom: false, useStringArrays: true },
           state,
         });
         expect(response).toMatchSnapshot({
@@ -167,10 +167,25 @@ describe('IgaRequestTypeOps', () => {
         await expect(
           IgaRequestTypeOps.exportRequestType({
             typeId: unknownId,
-            options: { onlyCustom: false, useStringArrays: false },
+            options: { deps: false, onlyCustom: false, useStringArrays: false },
             state,
           })
         ).rejects.toThrow('Error exporting request type ' + unknownId);
+      });
+
+      test('3: Export existing request type by ID with dependencies', async () => {
+        const response = await IgaRequestTypeOps.exportRequestType({
+          typeId: TestData.requestType7.id,
+          options: {
+            deps: true,
+            onlyCustom: false,
+            useStringArrays: true,
+          },
+          state,
+        });
+        expect(response).toMatchSnapshot({
+          meta: expect.any(Object),
+        });
       });
     });
 
@@ -182,7 +197,7 @@ describe('IgaRequestTypeOps', () => {
       test(`1: Export existing request type by name without string arrays`, async () => {
         const response = await IgaRequestTypeOps.exportRequestTypeByName({
           typeName: TestData.requestType2.displayName,
-          options: { onlyCustom: true, useStringArrays: false },
+          options: { deps: false, onlyCustom: true, useStringArrays: false },
           state,
         });
         expect(response).toMatchSnapshot({
@@ -195,10 +210,25 @@ describe('IgaRequestTypeOps', () => {
         await expect(
           IgaRequestTypeOps.exportRequestTypeByName({
             typeName: unknownName,
-            options: { onlyCustom: true, useStringArrays: false },
+            options: { deps: false, onlyCustom: true, useStringArrays: false },
             state,
           })
         ).rejects.toThrow('Error exporting request type ' + unknownName);
+      });
+
+      test('3: Export existing request type by name with dependencies', async () => {
+        const response = await IgaRequestTypeOps.exportRequestTypeByName({
+          typeName: TestData.requestType7.displayName,
+          options: {
+            deps: true,
+            onlyCustom: false,
+            useStringArrays: true,
+          },
+          state,
+        });
+        expect(response).toMatchSnapshot({
+          meta: expect.any(Object),
+        });
       });
     });
 
@@ -209,7 +239,7 @@ describe('IgaRequestTypeOps', () => {
 
       test(`1: Export existing custom request types, including non-custom, using string arrays`, async () => {
         const response = await IgaRequestTypeOps.exportRequestTypes({
-          options: { onlyCustom: false, useStringArrays: true },
+          options: { deps: false, onlyCustom: false, useStringArrays: true },
           state,
         });
         expect(response).toMatchSnapshot({
@@ -219,7 +249,22 @@ describe('IgaRequestTypeOps', () => {
 
       test(`2: Export existing request types, excluding non-custom, without string arrays`, async () => {
         const response = await IgaRequestTypeOps.exportRequestTypes({
-          options: { onlyCustom: true, useStringArrays: false },
+          options: { deps: false, onlyCustom: true, useStringArrays: false },
+          state,
+        });
+        expect(response).toMatchSnapshot({
+          meta: expect.any(Object),
+        });
+      });
+
+
+      test('3: Export all request types with dependencies', async () => {
+        const response = await IgaRequestTypeOps.exportRequestTypes({
+          options: {
+            deps: true,
+            onlyCustom: false,
+            useStringArrays: true,
+          },
           state,
         });
         expect(response).toMatchSnapshot({

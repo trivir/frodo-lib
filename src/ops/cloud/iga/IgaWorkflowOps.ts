@@ -1143,6 +1143,7 @@ async function getWorkflowRequestFormAndTypeDependencies({
           exportRequestType({
             typeId: t.id,
             options: {
+              deps: true,
               onlyCustom: false,
               useStringArrays: options.useStringArrays,
             },

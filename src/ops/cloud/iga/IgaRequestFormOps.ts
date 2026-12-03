@@ -291,7 +291,7 @@ export interface RequestFormExportOptions {
   /**
    * Include any dependencies (request types).
    */
-  deps: boolean;
+  deps?: boolean;
   /**
    * Use string arrays to store script code
    */
@@ -918,6 +918,7 @@ async function prepareFormForExport({
               exportRequestType({
                 typeId: a.objectId.split('/').pop(),
                 options: {
+                  deps: false,
                   useStringArrays: options.useStringArrays,
                   onlyCustom: false,
                 },
