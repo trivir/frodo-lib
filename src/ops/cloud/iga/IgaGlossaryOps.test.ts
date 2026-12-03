@@ -109,46 +109,37 @@ describe('IgaGlossaryOps', () => {
       });
     });
 
-    describe('readGlossarySchemaByNameAndObjectType()', () => {
+    describe('readGlossarySchemaByName()', () => {
       test('0: Method is implemented', async () => {
-        expect(
-          IgaGlossaryOps.readGlossarySchemaByNameAndObjectType
-        ).toBeDefined();
+        expect(IgaGlossaryOps.readGlossarySchemaByName).toBeDefined();
       });
 
       test(`1: Read existing glossary schema by name and objectype`, async () => {
-        const response =
-          await IgaGlossaryOps.readGlossarySchemaByNameAndObjectType({
-            glossaryName: TestData.glossary1.name,
-            objectType: TestData.glossary1.objectType,
-            state,
-          });
+        const response = await IgaGlossaryOps.readGlossarySchemaByName({
+          glossaryName: TestData.glossary1.name,
+          objectType: TestData.glossary1.objectType,
+          state,
+        });
         expect(response).toMatchSnapshot();
       });
 
       test('2: Read non-existing glossary schema with unknown name', async () => {
         const unknownName = 'unknownName';
-        await expect(
-          IgaGlossaryOps.readGlossarySchemaByNameAndObjectType({
-            glossaryName: unknownName,
-            objectType: TestData.glossary1.objectType,
-            state,
-          })
-        ).rejects.toThrow('Error reading glossary schema ' + unknownName);
+        await expect(IgaGlossaryOps.readGlossarySchemaByName({
+          glossaryName: unknownName,
+          objectType: TestData.glossary1.objectType,
+          state,
+        })).rejects.toThrow('Error reading glossary schema ' + unknownName);
       });
 
       test('3: Read non-existing glossary schema with unknown object type', async () => {
         const unknownObjectType = 'unknownObjectType';
-        await expect(
-          IgaGlossaryOps.readGlossarySchemaByNameAndObjectType({
-            glossaryName: TestData.glossary1.name,
-            // @ts-expect-error since we are doing an unknown object type
-            objectType: unknownObjectType,
-            state,
-          })
-        ).rejects.toThrow(
-          'Error reading glossary schema ' + TestData.glossary1.name
-        );
+        await expect(IgaGlossaryOps.readGlossarySchemaByName({
+          glossaryName: TestData.glossary1.name,
+          // @ts-expect-error since we are doing an unknown object type
+          objectType: unknownObjectType,
+          state,
+        })).rejects.toThrow('Error reading glossary schema ' + TestData.glossary1.name);
       });
     });
 
@@ -191,20 +182,17 @@ describe('IgaGlossaryOps', () => {
       });
     });
 
-    describe('exportGlossarySchemaByNameAndObjectType()', () => {
+    describe('exportGlossarySchemaByName()', () => {
       test('0: Method is implemented', async () => {
-        expect(
-          IgaGlossaryOps.exportGlossarySchemaByNameAndObjectType
-        ).toBeDefined();
+        expect(IgaGlossaryOps.exportGlossarySchemaByName).toBeDefined();
       });
 
       test(`1: Export existing glossary schema by name and objectype`, async () => {
-        const response =
-          await IgaGlossaryOps.exportGlossarySchemaByNameAndObjectType({
-            glossaryName: TestData.glossary1.name,
-            objectType: TestData.glossary1.objectType,
-            state,
-          });
+        const response = await IgaGlossaryOps.exportGlossarySchemaByName({
+          glossaryName: TestData.glossary1.name,
+          objectType: TestData.glossary1.objectType,
+          state,
+        });
         expect(response).toMatchSnapshot({
           meta: expect.any(Object),
         });
@@ -212,27 +200,21 @@ describe('IgaGlossaryOps', () => {
 
       test('2: Export non-existing glossary schema with unknown name', async () => {
         const unknownName = 'unknownName';
-        await expect(
-          IgaGlossaryOps.exportGlossarySchemaByNameAndObjectType({
-            glossaryName: unknownName,
-            objectType: TestData.glossary1.objectType,
-            state,
-          })
-        ).rejects.toThrow('Error exporting glossary schema ' + unknownName);
+        await expect(IgaGlossaryOps.exportGlossarySchemaByName({
+          glossaryName: unknownName,
+          objectType: TestData.glossary1.objectType,
+          state,
+        })).rejects.toThrow('Error exporting glossary schema ' + unknownName);
       });
 
       test('3: Export non-existing glossary schema with unknown object type', async () => {
         const unknownObjectType = 'unknownObjectType';
-        await expect(
-          IgaGlossaryOps.exportGlossarySchemaByNameAndObjectType({
-            glossaryName: TestData.glossary1.name,
-            // @ts-expect-error since we are doing an unknown object type
-            objectType: unknownObjectType,
-            state,
-          })
-        ).rejects.toThrow(
-          'Error exporting glossary schema ' + TestData.glossary1.name
-        );
+        await expect(IgaGlossaryOps.exportGlossarySchemaByName({
+          glossaryName: TestData.glossary1.name,
+          // @ts-expect-error since we are doing an unknown object type
+          objectType: unknownObjectType,
+          state,
+        })).rejects.toThrow('Error exporting glossary schema ' + TestData.glossary1.name);
       });
     });
 
@@ -382,46 +364,37 @@ describe('IgaGlossaryOps', () => {
       });
     });
 
-    describe('deleteGlossarySchemaByNameAndObjectType()', () => {
+    describe('deleteGlossarySchemaByName()', () => {
       test('0: Method is implemented', async () => {
-        expect(
-          IgaGlossaryOps.deleteGlossarySchemaByNameAndObjectType
-        ).toBeDefined();
+        expect(IgaGlossaryOps.deleteGlossarySchemaByName).toBeDefined();
       });
 
       test(`1: Delete existing glossary schema by name`, async () => {
-        const response =
-          await IgaGlossaryOps.deleteGlossarySchemaByNameAndObjectType({
-            glossaryName: TestData.glossary6.name,
-            objectType: TestData.glossary6.objectType,
-            state,
-          });
+        const response = await IgaGlossaryOps.deleteGlossarySchemaByName({
+          glossaryName: TestData.glossary6.name,
+          objectType: TestData.glossary6.objectType,
+          state,
+        });
         expect(response).toMatchSnapshot();
       });
 
       test('2: Delete non-existing glossary by unknown name', async () => {
         const unknownName = 'unknownName';
-        await expect(
-          IgaGlossaryOps.deleteGlossarySchemaByNameAndObjectType({
-            glossaryName: unknownName,
-            objectType: TestData.glossary1.objectType,
-            state,
-          })
-        ).rejects.toThrow('Error deleting glossary schema ' + unknownName);
+        await expect(IgaGlossaryOps.deleteGlossarySchemaByName({
+          glossaryName: unknownName,
+          objectType: TestData.glossary1.objectType,
+          state,
+        })).rejects.toThrow('Error deleting glossary schema ' + unknownName);
       });
 
       test('3: Delete non-existing glossary by unknown object type', async () => {
         const unknownObjectType = 'unknownObjectType';
-        await expect(
-          IgaGlossaryOps.deleteGlossarySchemaByNameAndObjectType({
-            glossaryName: TestData.glossary1.name,
-            // @ts-expect-error
-            objectType: unknownObjectType,
-            state,
-          })
-        ).rejects.toThrow(
-          'Error deleting glossary schema ' + TestData.glossary1.name
-        );
+        await expect(IgaGlossaryOps.deleteGlossarySchemaByName({
+          glossaryName: TestData.glossary1.name,
+          // @ts-expect-error
+          objectType: unknownObjectType,
+          state,
+        })).rejects.toThrow('Error deleting glossary schema ' + TestData.glossary1.name);
       });
     });
   }
