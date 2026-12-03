@@ -1,5 +1,9 @@
 import { PatchOperationInterface } from '../../../api/ApiTypes';
 import {
+  getRequestFormAssignments,
+  RequestFormSkeleton,
+} from '../../../api/cloud/iga/IgaRequestFormApi';
+import {
   createRequestType as _createRequestType,
   deleteRequestType as _deleteRequestType,
   getRequestType,
@@ -28,11 +32,8 @@ import { ExportMetaData, ResultCallback } from '../../OpsTypes';
 import {
   deleteOrphanedRequestFormAssignments,
   exportRequestForm,
+  importRequestForms,
 } from './IgaRequestFormOps';
-import {
-  getRequestFormAssignments,
-  RequestFormSkeleton,
-} from '../../../api/cloud/iga/IgaRequestFormApi';
 
 export type RequestType = {
   /**
@@ -169,6 +170,7 @@ export default (state: State): RequestType => {
     exportRequestType(
       typeId: string,
       options: RequestTypeExportOptions = {
+        deps: true,
         onlyCustom: false,
         useStringArrays: true,
       }
@@ -182,6 +184,7 @@ export default (state: State): RequestType => {
     exportRequestTypeByName(
       typeName: string,
       options: RequestTypeExportOptions = {
+        deps: true,
         onlyCustom: false,
         useStringArrays: true,
       }
@@ -194,6 +197,7 @@ export default (state: State): RequestType => {
     },
     exportRequestTypes(
       options: RequestTypeExportOptions = {
+        deps: true,
         onlyCustom: false,
         useStringArrays: true,
       }
@@ -217,7 +221,10 @@ export default (state: State): RequestType => {
       importData: RequestTypeExportInterface,
       typeId?: string,
       typeName?: string,
-      options: RequestTypeImportOptions = { onlyCustom: false },
+      options: RequestTypeImportOptions = {
+        deps: true,
+        onlyCustom: false,
+      },
       resultCallback: ResultCallback<RequestTypeSkeleton> = void 0
     ): Promise<RequestTypeSkeleton[]> {
       return importRequestTypes({
@@ -263,6 +270,10 @@ export interface RequestTypeExportInterface {
  */
 export interface RequestTypeImportOptions {
   /**
+   * Include request form dependencies in import if true
+   */
+  deps: boolean;
+  /**
    * Include only custom request types in import if true.
    * Note that non-custom request type imports will only modify the workflow ID as in the UI.
    */
@@ -276,7 +287,7 @@ export interface RequestTypeExportOptions {
   /**
    * Include request form dependencies in export if true
    */
-  deps?: boolean;
+  deps: boolean;
   /**
    * Include only custom request types in export if true
    */
@@ -576,7 +587,10 @@ export async function importRequestTypes({
   typeId,
   typeName,
   importData,
-  options = { onlyCustom: false },
+  options = {
+    deps: true,
+    onlyCustom: false,
+  },
   resultCallback = void 0,
   state,
 }: {
@@ -683,6 +697,13 @@ export async function importRequestTypes({
     if (result) {
       response.push(result);
     }
+  }
+  if (options.deps && importData.requestForm) {
+    await importRequestForms({
+      importData,
+      options: { deps: false },
+      state,
+    });
   }
   debugMessage({ message: `IgaRequestTypeOps.importRequestTypes: end`, state });
   return response;
@@ -800,22 +821,22 @@ async function prepareRequestTypeForExport({
       state,
     });
 
-    const forms = await Promise.all(
-      [...new Set(assignments.map((a) => a.formId))].map((formId) =>
-        exportRequestForm({
-          formId,
-          options: {
-            deps: false,
-            useStringArrays: options.useStringArrays,
-          },
-          state,
-        })
-      )
+    exportData.requestForm = Object.fromEntries(
+      (
+        await Promise.all(
+          assignments.map((a) =>
+            exportRequestForm({
+              formId: a.formId,
+              options: {
+                deps: false,
+                useStringArrays: options.useStringArrays,
+              },
+              state,
+            })
+          )
+        )
+      ).flatMap((r) => Object.entries(r.requestForm))
     );
-
-    for (const form of forms) {
-      Object.assign(exportData.requestForm, form.requestForm);
-    }
   }
 
   return exportData;

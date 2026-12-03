@@ -1,3 +1,4 @@
+import { RequestFormSkeleton } from '../../api/cloud/iga/IgaRequestFormApi';
 import * as IgaRequestTypeApi from '../../api/cloud/iga/IgaRequestTypeApi';
 import { RequestTypeSchemas } from '../../api/cloud/iga/IgaRequestTypeApi';
 import { state } from '../../index';
@@ -6,7 +7,6 @@ import {
   autoSetupPolly,
   setupPollyRecordingContext,
 } from '../../utils/AutoSetupPolly';
-import { RequestFormSkeleton } from '../../api/cloud/iga/IgaRequestFormApi';
 import { stageRequestForm } from './SharedSetup';
 
 const EXAMPLE_SCHEMAS: RequestTypeSchemas = {
@@ -374,14 +374,14 @@ export const requestType6: IgaRequestTypeApi.RequestTypeSkeleton = {
 export const requestType7: IgaRequestTypeApi.RequestTypeSkeleton = {
   id: '53fe3a98-a93f-4daf-a84d-78c398a4cbab',
   displayName: 'test_request_type_7',
-  workflow: {}
+  workflow: {},
 };
 
-const formId7 = 'fd109710-a56e-4e90-b6f1-ba79ca3931ba';
+const formId1 = 'fd109710-a56e-4e90-b6f1-ba79ca3931ba';
 
-export const requestForm7: RequestFormSkeleton = {
-  id: formId7,
-  name: 'test_request_form_7',
+export const requestTypeForm1: RequestFormSkeleton = {
+  id: formId1,
+  name: 'test_request_type_form_1',
   type: 'request',
   description: 'This is a test request form',
   categories: {
@@ -392,7 +392,7 @@ export const requestForm7: RequestFormSkeleton = {
   form: {},
   assignments: [
     {
-      formId: formId7,
+      formId: formId1,
       objectId: `requestType/${requestType7.id}`,
     },
   ],
@@ -445,7 +445,7 @@ export function setup() {
       // setup requestType7 - delete if exists, then create
       await stageRequestType(requestType7, true);
       // setup requestForm7 - delete if exists, then create
-      await stageRequestForm(requestForm7, true);
+      await stageRequestForm(requestTypeForm1, true);
     }
   });
   // in recording mode, delete test data after recording
@@ -457,7 +457,7 @@ export function setup() {
       await stageRequestType(requestType4);
       await stageRequestType(requestType5);
       await stageRequestType(requestType6);
-      await stageRequestForm(requestForm7);
+      await stageRequestForm(requestTypeForm1);
       await stageRequestType(requestType7);
     }
   });

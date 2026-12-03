@@ -291,7 +291,7 @@ export interface RequestFormExportOptions {
   /**
    * Include any dependencies (request types).
    */
-  deps?: boolean;
+  deps: boolean;
   /**
    * Use string arrays to store script code
    */
@@ -595,7 +595,7 @@ export async function importRequestForms({
       await importRequestTypes({
         //@ts-expect-error Since we ensure requestType exists before this, we can ignore the error
         importData,
-        options: { onlyCustom: false },
+        options: { deps: true, onlyCustom: false },
         state,
       });
     } catch (e) {

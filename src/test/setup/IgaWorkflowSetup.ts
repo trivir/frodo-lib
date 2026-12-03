@@ -15,7 +15,7 @@ import {
   autoSetupPolly,
   setupPollyRecordingContext,
 } from '../../utils/AutoSetupPolly';
-import { defaultMatchRequestsBy, orderedMatchRequestsBy } from '../../utils/PollyUtils';
+import { orderedMatchRequestsBy } from '../../utils/PollyUtils';
 import {
   stageEmailTemplate,
   template1,
@@ -24,8 +24,8 @@ import {
   template4,
 } from './EmailTemplateSetup';
 import { getTestEvent, oldEventIds, stageEvent } from './IgaEventSetup';
-import { stageRequestForm } from './SharedSetup';
 import { stageRequestType } from './IgaRequestTypeSetup';
+import { stageRequestForm } from './SharedSetup';
 
 export function getTestWorkflow(
   id: string,
@@ -1322,7 +1322,7 @@ const workflowRequestForm3: RequestFormSkeleton = {
       objectId: 'requestType/' + workflowRequestType7.id,
     },
   ],
-}
+};
 
 const allEvents = [workflowEvent1, workflowEvent2, workflowEvent3];
 
