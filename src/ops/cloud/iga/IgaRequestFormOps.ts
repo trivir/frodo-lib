@@ -595,7 +595,7 @@ export async function importRequestForms({
       await importRequestTypes({
         //@ts-expect-error Since we ensure requestType exists before this, we can ignore the error
         importData,
-        options: { onlyCustom: false },
+        options: { deps: true, onlyCustom: false },
         state,
       });
     } catch (e) {
@@ -918,6 +918,7 @@ async function prepareFormForExport({
               exportRequestType({
                 typeId: a.objectId.split('/').pop(),
                 options: {
+                  deps: false,
                   useStringArrays: options.useStringArrays,
                   onlyCustom: false,
                 },

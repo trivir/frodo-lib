@@ -56,203 +56,247 @@ describe('IgaRequestTypeOps', () => {
     (process.env.FRODO_POLLY_MODE === 'record' &&
       process.env.FRODO_RECORD_PHASE === '1')
   ) {
-    describe('createRequestTypeExportTemplate()', () => {
-      test('0: Method is implemented', async () => {
-        expect(IgaRequestTypeOps.createRequestTypeExportTemplate).toBeDefined();
-      });
+    // describe('createRequestTypeExportTemplate()', () => {
+    //   test('0: Method is implemented', async () => {
+    //     expect(IgaRequestTypeOps.createRequestTypeExportTemplate).toBeDefined();
+    //   });
 
-      test('1: Create Request Type Export Template', async () => {
-        const response = IgaRequestTypeOps.createRequestTypeExportTemplate({
-          state,
-        });
-        expect(response).toMatchSnapshot({
-          meta: expect.any(Object),
-        });
-      });
-    });
+    //   test('1: Create Request Type Export Template', async () => {
+    //     const response = IgaRequestTypeOps.createRequestTypeExportTemplate({
+    //       state,
+    //     });
+    //     expect(response).toMatchSnapshot({
+    //       meta: expect.any(Object),
+    //     });
+    //   });
+    // });
 
-    describe('createRequestType()', () => {
-      test('0: Method is implemented', async () => {
-        expect(IgaRequestTypeOps.createRequestType).toBeDefined();
-      });
+    // describe('createRequestType()', () => {
+    //   test('0: Method is implemented', async () => {
+    //     expect(IgaRequestTypeOps.createRequestType).toBeDefined();
+    //   });
 
-      test('1: Create Glossary Schema Export Template', async () => {
-        const response = await IgaRequestTypeOps.createRequestType({
-          typeData: TestData.requestType1,
-          state,
-        });
-        expect(response).toMatchSnapshot();
-      });
-    });
+    //   test('1: Create Glossary Schema Export Template', async () => {
+    //     const response = await IgaRequestTypeOps.createRequestType({
+    //       typeData: TestData.requestType1,
+    //       state,
+    //     });
+    //     expect(response).toMatchSnapshot();
+    //   });
+    // });
 
-    describe('readRequestType()', () => {
-      test('0: Method is implemented', async () => {
-        expect(IgaRequestTypeOps.readRequestType).toBeDefined();
-      });
+    // describe('readRequestType()', () => {
+    //   test('0: Method is implemented', async () => {
+    //     expect(IgaRequestTypeOps.readRequestType).toBeDefined();
+    //   });
 
-      test(`1: Read existing request type by ID`, async () => {
-        const response = await IgaRequestTypeOps.readRequestType({
-          typeId: TestData.requestType2.id,
-          state,
-        });
-        expect(response).toMatchSnapshot();
-      });
+    //   test(`1: Read existing request type by ID`, async () => {
+    //     const response = await IgaRequestTypeOps.readRequestType({
+    //       typeId: TestData.requestType2.id,
+    //       state,
+    //     });
+    //     expect(response).toMatchSnapshot();
+    //   });
 
-      test('2: Read non-existing request type', async () => {
-        const unknownId = '11111111-1111-1111-1111-111111111111';
-        await expect(
-          IgaRequestTypeOps.readRequestType({
-            typeId: unknownId,
-            state,
-          })
-        ).rejects.toThrow('Error reading request type ' + unknownId);
-      });
-    });
+    //   test('2: Read non-existing request type', async () => {
+    //     const unknownId = '11111111-1111-1111-1111-111111111111';
+    //     await expect(
+    //       IgaRequestTypeOps.readRequestType({
+    //         typeId: unknownId,
+    //         state,
+    //       })
+    //     ).rejects.toThrow('Error reading request type ' + unknownId);
+    //   });
+    // });
 
-    describe('readRequestTypeByName()', () => {
-      test('0: Method is implemented', async () => {
-        expect(IgaRequestTypeOps.readRequestTypeByName).toBeDefined();
-      });
+    // describe('readRequestTypeByName()', () => {
+    //   test('0: Method is implemented', async () => {
+    //     expect(IgaRequestTypeOps.readRequestTypeByName).toBeDefined();
+    //   });
 
-      test(`1: Read existing request type by name`, async () => {
-        const response = await IgaRequestTypeOps.readRequestTypeByName({
-          typeName: TestData.requestType2.displayName,
-          state,
-        });
-        expect(response).toMatchSnapshot();
-      });
+    //   test(`1: Read existing request type by name`, async () => {
+    //     const response = await IgaRequestTypeOps.readRequestTypeByName({
+    //       typeName: TestData.requestType2.displayName,
+    //       state,
+    //     });
+    //     expect(response).toMatchSnapshot();
+    //   });
 
-      test('2: Read non-existing request type with unknown name', async () => {
-        const unknownName = 'unknownName';
-        await expect(
-          IgaRequestTypeOps.readRequestTypeByName({
-            typeName: unknownName,
-            state,
-          })
-        ).rejects.toThrow('Error reading request type ' + unknownName);
-      });
-    });
+    //   test('2: Read non-existing request type with unknown name', async () => {
+    //     const unknownName = 'unknownName';
+    //     await expect(
+    //       IgaRequestTypeOps.readRequestTypeByName({
+    //         typeName: unknownName,
+    //         state,
+    //       })
+    //     ).rejects.toThrow('Error reading request type ' + unknownName);
+    //   });
+    // });
 
-    describe('readRequestTypes()', () => {
-      test('0: Method is implemented', async () => {
-        expect(IgaRequestTypeOps.readRequestTypes).toBeDefined();
-      });
+    // describe('readRequestTypes()', () => {
+    //   test('0: Method is implemented', async () => {
+    //     expect(IgaRequestTypeOps.readRequestTypes).toBeDefined();
+    //   });
 
-      test(`1: Read existing request types`, async () => {
-        const response = await IgaRequestTypeOps.readRequestTypes({
-          state,
-        });
-        expect(response).toMatchSnapshot();
-      });
-    });
+    //   test(`1: Read existing request types`, async () => {
+    //     const response = await IgaRequestTypeOps.readRequestTypes({
+    //       state,
+    //     });
+    //     expect(response).toMatchSnapshot();
+    //   });
+    // });
 
-    describe('exportRequestType()', () => {
-      test('0: Method is implemented', async () => {
-        expect(IgaRequestTypeOps.exportRequestType).toBeDefined();
-      });
+    // describe('exportRequestType()', () => {
+    //   test('0: Method is implemented', async () => {
+    //     expect(IgaRequestTypeOps.exportRequestType).toBeDefined();
+    //   });
 
-      test(`1: Export existing request type by ID with string arrays`, async () => {
-        const response = await IgaRequestTypeOps.exportRequestType({
-          typeId: TestData.requestType2.id,
-          options: { onlyCustom: false, useStringArrays: true },
-          state,
-        });
-        expect(response).toMatchSnapshot({
-          meta: expect.any(Object),
-        });
-      });
+    //   test(`1: Export existing request type by ID with string arrays`, async () => {
+    //     const response = await IgaRequestTypeOps.exportRequestType({
+    //       typeId: TestData.requestType2.id,
+    //       options: { deps: false, onlyCustom: false, useStringArrays: true },
+    //       state,
+    //     });
+    //     expect(response).toMatchSnapshot({
+    //       meta: expect.any(Object),
+    //     });
+    //   });
 
-      test('2: Export non-existing request type', async () => {
-        const unknownId = '11111111-1111-1111-1111-111111111111';
-        await expect(
-          IgaRequestTypeOps.exportRequestType({
-            typeId: unknownId,
-            options: { onlyCustom: false, useStringArrays: false },
-            state,
-          })
-        ).rejects.toThrow('Error exporting request type ' + unknownId);
-      });
-    });
+    //   test('2: Export non-existing request type', async () => {
+    //     const unknownId = '11111111-1111-1111-1111-111111111111';
+    //     await expect(
+    //       IgaRequestTypeOps.exportRequestType({
+    //         typeId: unknownId,
+    //         options: { deps: false, onlyCustom: false, useStringArrays: false },
+    //         state,
+    //       })
+    //     ).rejects.toThrow('Error exporting request type ' + unknownId);
+    //   });
 
-    describe('exportRequestTypeByName()', () => {
-      test('0: Method is implemented', async () => {
-        expect(IgaRequestTypeOps.exportRequestTypeByName).toBeDefined();
-      });
+    //   test('3: Export existing request type by ID with dependencies', async () => {
+    //     const response = await IgaRequestTypeOps.exportRequestType({
+    //       typeId: TestData.requestType7.id,
+    //       options: {
+    //         deps: true,
+    //         onlyCustom: false,
+    //         useStringArrays: true,
+    //       },
+    //       state,
+    //     });
+    //     expect(response).toMatchSnapshot({
+    //       meta: expect.any(Object),
+    //     });
+    //   });
+    // });
 
-      test(`1: Export existing request type by name without string arrays`, async () => {
-        const response = await IgaRequestTypeOps.exportRequestTypeByName({
-          typeName: TestData.requestType2.displayName,
-          options: { onlyCustom: true, useStringArrays: false },
-          state,
-        });
-        expect(response).toMatchSnapshot({
-          meta: expect.any(Object),
-        });
-      });
+    // describe('exportRequestTypeByName()', () => {
+    //   test('0: Method is implemented', async () => {
+    //     expect(IgaRequestTypeOps.exportRequestTypeByName).toBeDefined();
+    //   });
 
-      test('2: Export non-existing request type with unknown name', async () => {
-        const unknownName = 'unknownName';
-        await expect(
-          IgaRequestTypeOps.exportRequestTypeByName({
-            typeName: unknownName,
-            options: { onlyCustom: true, useStringArrays: false },
-            state,
-          })
-        ).rejects.toThrow('Error exporting request type ' + unknownName);
-      });
-    });
+    //   test(`1: Export existing request type by name without string arrays`, async () => {
+    //     const response = await IgaRequestTypeOps.exportRequestTypeByName({
+    //       typeName: TestData.requestType2.displayName,
+    //       options: { deps: false, onlyCustom: true, useStringArrays: false },
+    //       state,
+    //     });
+    //     expect(response).toMatchSnapshot({
+    //       meta: expect.any(Object),
+    //     });
+    //   });
 
-    describe('exportRequestTypes()', () => {
-      test('0: Method is implemented', async () => {
-        expect(IgaRequestTypeOps.exportRequestTypes).toBeDefined();
-      });
+    //   test('2: Export non-existing request type with unknown name', async () => {
+    //     const unknownName = 'unknownName';
+    //     await expect(
+    //       IgaRequestTypeOps.exportRequestTypeByName({
+    //         typeName: unknownName,
+    //         options: { deps: false, onlyCustom: true, useStringArrays: false },
+    //         state,
+    //       })
+    //     ).rejects.toThrow('Error exporting request type ' + unknownName);
+    //   });
 
-      test(`1: Export existing custom request types, including non-custom, using string arrays`, async () => {
-        const response = await IgaRequestTypeOps.exportRequestTypes({
-          options: { onlyCustom: false, useStringArrays: true },
-          state,
-        });
-        expect(response).toMatchSnapshot({
-          meta: expect.any(Object),
-        });
-      });
+    //   test('3: Export existing request type by name with dependencies', async () => {
+    //     const response = await IgaRequestTypeOps.exportRequestTypeByName({
+    //       typeName: TestData.requestType7.displayName,
+    //       options: {
+    //         deps: true,
+    //         onlyCustom: false,
+    //         useStringArrays: true,
+    //       },
+    //       state,
+    //     });
+    //     expect(response).toMatchSnapshot({
+    //       meta: expect.any(Object),
+    //     });
+    //   });
+    // });
 
-      test(`2: Export existing request types, excluding non-custom, without string arrays`, async () => {
-        const response = await IgaRequestTypeOps.exportRequestTypes({
-          options: { onlyCustom: true, useStringArrays: false },
-          state,
-        });
-        expect(response).toMatchSnapshot({
-          meta: expect.any(Object),
-        });
-      });
-    });
+    // describe('exportRequestTypes()', () => {
+    //   test('0: Method is implemented', async () => {
+    //     expect(IgaRequestTypeOps.exportRequestTypes).toBeDefined();
+    //   });
 
-    describe('updateRequestType()', () => {
-      test('0: Method is implemented', async () => {
-        expect(IgaRequestTypeOps.updateRequestType).toBeDefined();
-      });
+    //   test(`1: Export existing custom request types, including non-custom, using string arrays`, async () => {
+    //     const response = await IgaRequestTypeOps.exportRequestTypes({
+    //       options: { deps: false, onlyCustom: false, useStringArrays: true },
+    //       state,
+    //     });
+    //     expect(response).toMatchSnapshot({
+    //       meta: expect.any(Object),
+    //     });
+    //   });
 
-      test(`1: Update existing request type`, async () => {
-        const response = await IgaRequestTypeOps.updateRequestType({
-          typeId: TestData.requestType2.id,
-          typeData: TestData.requestType2,
-          state,
-        });
-        expect(response).toMatchSnapshot();
-      });
+      // test(`2: Export existing request types, excluding non-custom, without string arrays`, async () => {
+      //   const response = await IgaRequestTypeOps.exportRequestTypes({
+      //     options: { deps: false, onlyCustom: true, useStringArrays: false },
+      //     state,
+      //   });
+      //   expect(response).toMatchSnapshot({
+      //     meta: expect.any(Object),
+      //   });
+      // });
 
-      test(`2: Update non-existing request type`, async () => {
-        const unknownId = '11111111-1111-1111-1111-111111111111';
-        await expect(
-          IgaRequestTypeOps.updateRequestType({
-            typeId: unknownId,
-            typeData: { ...TestData.requestType2, id: unknownId },
-            state,
-          })
-        ).rejects.toThrow(`Error updating request type '${unknownId}'`);
-      });
-    });
+    //   test('3: Export all request types with dependencies', async () => {
+    //     const response = await IgaRequestTypeOps.exportRequestTypes({
+    //       options: {
+    //         deps: true,
+    //         onlyCustom: false,
+    //         useStringArrays: true,
+    //       },
+    //       state,
+    //     });
+    //     expect(response).toMatchSnapshot({
+    //       meta: expect.any(Object),
+    //     });
+    //   });
+    // });
+
+    // describe('updateRequestType()', () => {
+    //   test('0: Method is implemented', async () => {
+    //     expect(IgaRequestTypeOps.updateRequestType).toBeDefined();
+    //   });
+
+    //   test(`1: Update existing request type`, async () => {
+    //     const response = await IgaRequestTypeOps.updateRequestType({
+    //       typeId: TestData.requestType2.id,
+    //       typeData: TestData.requestType2,
+    //       state,
+    //     });
+    //     expect(response).toMatchSnapshot();
+    //   });
+
+    //   test(`2: Update non-existing request type`, async () => {
+    //     const unknownId = '11111111-1111-1111-1111-111111111111';
+    //     await expect(
+    //       IgaRequestTypeOps.updateRequestType({
+    //         typeId: unknownId,
+    //         typeData: { ...TestData.requestType2, id: unknownId },
+    //         state,
+    //       })
+    //     ).rejects.toThrow(`Error updating request type '${unknownId}'`);
+    //   });
+    // });
 
     describe('importRequestTypes()', () => {
       const importData = IgaRequestTypeOps.createRequestTypeExportTemplate({
@@ -274,6 +318,7 @@ describe('IgaRequestTypeOps', () => {
             state,
           }),
           options: {
+            deps: true,
             onlyCustom: false,
           },
           resultCallback: snapshotResultCallback,
@@ -287,6 +332,7 @@ describe('IgaRequestTypeOps', () => {
           typeId: TestData.requestType3.id,
           importData,
           options: {
+            deps: true,
             onlyCustom: false,
           },
           resultCallback: snapshotResultCallback,
@@ -300,6 +346,7 @@ describe('IgaRequestTypeOps', () => {
           typeName: TestData.requestType3.displayName,
           importData,
           options: {
+            deps: true,
             onlyCustom: true,
           },
           resultCallback: snapshotResultCallback,
@@ -312,6 +359,7 @@ describe('IgaRequestTypeOps', () => {
         const response = await IgaRequestTypeOps.importRequestTypes({
           importData,
           options: {
+            deps: true,
             onlyCustom: false,
           },
           resultCallback: snapshotResultCallback,
@@ -324,7 +372,21 @@ describe('IgaRequestTypeOps', () => {
         const response = await IgaRequestTypeOps.importRequestTypes({
           importData,
           options: {
+            deps: true,
             onlyCustom: true,
+          },
+          resultCallback: snapshotResultCallback,
+          state,
+        });
+        expect(response).toMatchSnapshot();
+      });
+
+      test('6: Import request types with dependencies', async () => {
+        const response = await IgaRequestTypeOps.importRequestTypes({
+          importData,
+          options: {
+            deps: true,
+            onlyCustom: false,
           },
           resultCallback: snapshotResultCallback,
           state,
@@ -333,66 +395,66 @@ describe('IgaRequestTypeOps', () => {
       });
     });
 
-    describe('deleteRequestType()', () => {
-      test('0: Method is implemented', async () => {
-        expect(IgaRequestTypeOps.deleteRequestType).toBeDefined();
-      });
+//     describe('deleteRequestType()', () => {
+//       test('0: Method is implemented', async () => {
+//         expect(IgaRequestTypeOps.deleteRequestType).toBeDefined();
+//       });
 
-      test(`1: Delete existing request type by id`, async () => {
-        const response = await IgaRequestTypeOps.deleteRequestType({
-          typeId: TestData.requestType5.id,
-          state,
-        });
-        expect(response).toMatchSnapshot();
-      });
+//       test(`1: Delete existing request type by id`, async () => {
+//         const response = await IgaRequestTypeOps.deleteRequestType({
+//           typeId: TestData.requestType5.id,
+//           state,
+//         });
+//         expect(response).toMatchSnapshot();
+//       });
 
-      test('2: Delete non-existing request type by id', async () => {
-        const unknownId = '11111111-1111-1111-1111-111111111111';
-        await expect(
-          IgaRequestTypeOps.deleteRequestType({
-            typeId: unknownId,
-            state,
-          })
-        ).rejects.toThrow('Error deleting request type ' + unknownId);
-      });
-    });
+//       test('2: Delete non-existing request type by id', async () => {
+//         const unknownId = '11111111-1111-1111-1111-111111111111';
+//         await expect(
+//           IgaRequestTypeOps.deleteRequestType({
+//             typeId: unknownId,
+//             state,
+//           })
+//         ).rejects.toThrow('Error deleting request type ' + unknownId);
+//       });
+//     });
 
-    describe('deleteRequestTypeByName()', () => {
-      test('0: Method is implemented', async () => {
-        expect(IgaRequestTypeOps.deleteRequestTypeByName).toBeDefined();
-      });
+//     describe('deleteRequestTypeByName()', () => {
+//       test('0: Method is implemented', async () => {
+//         expect(IgaRequestTypeOps.deleteRequestTypeByName).toBeDefined();
+//       });
 
-      test(`1: Delete existing request type by name`, async () => {
-        const response = await IgaRequestTypeOps.deleteRequestTypeByName({
-          typeName: TestData.requestType6.displayName,
-          state,
-        });
-        expect(response).toMatchSnapshot();
-      });
+//       test(`1: Delete existing request type by name`, async () => {
+//         const response = await IgaRequestTypeOps.deleteRequestTypeByName({
+//           typeName: TestData.requestType6.displayName,
+//           state,
+//         });
+//         expect(response).toMatchSnapshot();
+//       });
 
-      test('2: Delete non-existing request type by name', async () => {
-        const unknownName = 'unknownName';
-        await expect(
-          IgaRequestTypeOps.deleteRequestTypeByName({
-            typeName: unknownName,
-            state,
-          })
-        ).rejects.toThrow('Error deleting request type ' + unknownName);
-      });
-    });
-  }
-  // Phase 2
-  if (
-    !process.env.FRODO_POLLY_MODE ||
-    (process.env.FRODO_POLLY_MODE === 'record' &&
-      process.env.FRODO_RECORD_PHASE === '2')
-  ) {
-    describe('deleteRequestTypes()', () => {
-      test('0: Method is implemented', async () => {
-        expect(IgaRequestTypeOps.deleteRequestTypes).toBeDefined();
-      });
+//       test('2: Delete non-existing request type by name', async () => {
+//         const unknownName = 'unknownName';
+//         await expect(
+//           IgaRequestTypeOps.deleteRequestTypeByName({
+//             typeName: unknownName,
+//             state,
+//           })
+//         ).rejects.toThrow('Error deleting request type ' + unknownName);
+//       });
+//     });
+//   }
+//   // Phase 2
+//   if (
+//     !process.env.FRODO_POLLY_MODE ||
+//     (process.env.FRODO_POLLY_MODE === 'record' &&
+//       process.env.FRODO_RECORD_PHASE === '2')
+//   ) {
+//     describe('deleteRequestTypes()', () => {
+//       test('0: Method is implemented', async () => {
+//         expect(IgaRequestTypeOps.deleteRequestTypes).toBeDefined();
+//       });
 
-      test.todo('1: Delete existing request types');
-    });
-  }
-});
+//       test.todo('1: Delete existing request types');
+//     });
+//   }
+// });

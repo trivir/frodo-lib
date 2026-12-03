@@ -1,5 +1,9 @@
 import { PatchOperationInterface } from '../../../api/ApiTypes';
 import {
+  getRequestFormAssignments,
+  RequestFormSkeleton,
+} from '../../../api/cloud/iga/IgaRequestFormApi';
+import {
   createRequestType as _createRequestType,
   deleteRequestType as _deleteRequestType,
   getRequestType,
@@ -25,7 +29,11 @@ import { FrodoError } from '../../FrodoError';
 import { keepExactMatches } from '../../internal/ExactMatch';
 import { assertRequestSegment } from '../../internal/RequestPathIds';
 import { ExportMetaData, ResultCallback } from '../../OpsTypes';
-import { deleteOrphanedRequestFormAssignments } from './IgaRequestFormOps';
+import {
+  deleteOrphanedRequestFormAssignments,
+  exportRequestForm,
+  importRequestForms,
+} from './IgaRequestFormOps';
 
 export type RequestType = {
   /**
@@ -162,6 +170,7 @@ export default (state: State): RequestType => {
     exportRequestType(
       typeId: string,
       options: RequestTypeExportOptions = {
+        deps: true,
         onlyCustom: false,
         useStringArrays: true,
       }
@@ -175,6 +184,7 @@ export default (state: State): RequestType => {
     exportRequestTypeByName(
       typeName: string,
       options: RequestTypeExportOptions = {
+        deps: true,
         onlyCustom: false,
         useStringArrays: true,
       }
@@ -187,6 +197,7 @@ export default (state: State): RequestType => {
     },
     exportRequestTypes(
       options: RequestTypeExportOptions = {
+        deps: true,
         onlyCustom: false,
         useStringArrays: true,
       }
@@ -210,7 +221,10 @@ export default (state: State): RequestType => {
       importData: RequestTypeExportInterface,
       typeId?: string,
       typeName?: string,
-      options: RequestTypeImportOptions = { onlyCustom: false },
+      options: RequestTypeImportOptions = {
+        deps: true,
+        onlyCustom: false,
+      },
       resultCallback: ResultCallback<RequestTypeSkeleton> = void 0
     ): Promise<RequestTypeSkeleton[]> {
       return importRequestTypes({
@@ -248,12 +262,17 @@ export default (state: State): RequestType => {
 export interface RequestTypeExportInterface {
   meta?: ExportMetaData;
   requestType: Record<string, RequestTypeSkeleton>;
+  requestForm: Record<string, RequestFormSkeleton>;
 }
 
 /**
  * Request type import options
  */
 export interface RequestTypeImportOptions {
+  /**
+   * Include request form dependencies in import if true
+   */
+  deps: boolean;
   /**
    * Include only custom request types in import if true.
    * Note that non-custom request type imports will only modify the workflow ID as in the UI.
@@ -265,6 +284,10 @@ export interface RequestTypeImportOptions {
  * Request type export options
  */
 export interface RequestTypeExportOptions {
+  /**
+   * Include request form dependencies in export if true
+   */
+  deps: boolean;
   /**
    * Include only custom request types in export if true
    */
@@ -287,6 +310,7 @@ export function createRequestTypeExportTemplate({
   return {
     meta: getMetadata({ state }),
     requestType: {},
+    requestForm: {},
   };
 }
 
@@ -390,7 +414,7 @@ export async function readRequestTypes({
  */
 export async function exportRequestType({
   typeId,
-  options = { onlyCustom: false, useStringArrays: true },
+  options = { deps: true, onlyCustom: false, useStringArrays: true },
   state,
 }: {
   typeId: string;
@@ -406,7 +430,7 @@ export async function exportRequestType({
       typeId,
       state,
     });
-    const exportData = prepareRequestTypeForExport({
+    const exportData = await prepareRequestTypeForExport({
       typeData: type,
       options,
       state,
@@ -429,7 +453,7 @@ export async function exportRequestType({
  */
 export async function exportRequestTypeByName({
   typeName,
-  options = { onlyCustom: false, useStringArrays: true },
+  options = { deps: true, onlyCustom: false, useStringArrays: true },
   state,
 }: {
   typeName: string;
@@ -441,19 +465,15 @@ export async function exportRequestTypeByName({
       message: `IgaRequestTypeOps.exportRequestTypeByName: start`,
       state,
     });
-    const exportData = createRequestTypeExportTemplate({ state });
     const type = await readRequestTypeByName({
       typeName,
       state,
     });
-    if (
-      options.useStringArrays &&
-      type.validation &&
-      typeof type.validation.source === 'string'
-    ) {
-      type.validation.source = type.validation.source.split('\n');
-    }
-    exportData.requestType[type.id] = type;
+    const exportData = await prepareRequestTypeForExport({
+      typeData: type,
+      options,
+      state,
+    });
     debugMessage({
       message: `IgaRequestTypeOps.exportRequestTypeByName: end`,
       state,
@@ -470,7 +490,7 @@ export async function exportRequestTypeByName({
  * @returns {Promise<RequestTypeExportInterface>} a promise that resolves to a request type export object
  */
 export async function exportRequestTypes({
-  options = { onlyCustom: false, useStringArrays: true },
+  options = { deps: true, onlyCustom: false, useStringArrays: true },
   state,
 }: {
   options?: RequestTypeExportOptions;
@@ -497,12 +517,13 @@ export async function exportRequestTypes({
         message: `Exporting request type ${requestType.displayName}...`,
         state,
       });
-      const typeExport = prepareRequestTypeForExport({
+      const typeExport = await prepareRequestTypeForExport({
         typeData: requestType,
         options,
         state,
       });
       Object.assign(exportData.requestType, typeExport.requestType);
+      Object.assign(exportData.requestForm, typeExport.requestForm);
     }
     stopProgressIndicator({
       id: indicatorId,
@@ -566,7 +587,10 @@ export async function importRequestTypes({
   typeId,
   typeName,
   importData,
-  options = { onlyCustom: false },
+  options = {
+    deps: true,
+    onlyCustom: false,
+  },
   resultCallback = void 0,
   state,
 }: {
@@ -674,6 +698,13 @@ export async function importRequestTypes({
       response.push(result);
     }
   }
+  if (options.deps && importData.requestForm) {
+    await importRequestForms({
+      importData,
+      options: { deps: false },
+      state,
+    });
+  }
   debugMessage({ message: `IgaRequestTypeOps.importRequestTypes: end`, state });
   return response;
 }
@@ -765,7 +796,7 @@ export async function deleteRequestTypes({
  * @param {RequestTypeExportOptions} options export options
  * @returns {RequestTypeExportInterface} the request type export object
  */
-function prepareRequestTypeForExport({
+async function prepareRequestTypeForExport({
   typeData,
   options,
   state,
@@ -773,7 +804,7 @@ function prepareRequestTypeForExport({
   typeData: RequestTypeSkeleton;
   options: RequestTypeExportOptions;
   state: State;
-}): RequestTypeExportInterface {
+}): Promise<RequestTypeExportInterface> {
   const exportData = createRequestTypeExportTemplate({ state });
   if (
     options.useStringArrays &&
@@ -783,6 +814,31 @@ function prepareRequestTypeForExport({
     typeData.validation.source = typeData.validation.source.split('\n');
   }
   exportData.requestType[typeData.id] = typeData;
+
+  if (options.deps) {
+    const assignments = await getRequestFormAssignments({
+      requestTypeId: typeData.id,
+      state,
+    });
+
+    exportData.requestForm = Object.fromEntries(
+      (
+        await Promise.all(
+          assignments.map((a) =>
+            exportRequestForm({
+              formId: a.formId,
+              options: {
+                deps: false,
+                useStringArrays: options.useStringArrays,
+              },
+              state,
+            })
+          )
+        )
+      ).flatMap((r) => Object.entries(r.requestForm))
+    );
+  }
+
   return exportData;
 }
 

@@ -10,6 +10,7 @@ import {
   setupPollyRecordingContext,
 } from '../../utils/AutoSetupPolly';
 import * as RequestTypeTestData from './IgaRequestTypeSetup';
+import { stageRequestForm } from './SharedSetup';
 
 const EXAMPLE_FORM: RequestFormForm = {
   fields: [
@@ -410,32 +411,6 @@ export const requestForm6: RequestFormSkeleton = {
     },
   ],
 };
-
-export async function stageRequestForm(
-  form: RequestFormSkeleton,
-  createNew = false
-) {
-  try {
-    await IgaRequestFormOps.deleteRequestForm({
-      formId: form.id,
-      state,
-    });
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  } catch (error) {
-    // ignore
-  } finally {
-    if (createNew) {
-      await IgaRequestFormOps.importRequestForms({
-        importData: {
-          requestForm: {
-            [form.id]: form,
-          },
-        },
-        state,
-      });
-    }
-  }
-}
 
 // These are used for the orphaned request form assignment tests
 
