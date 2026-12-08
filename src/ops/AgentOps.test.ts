@@ -1611,6 +1611,39 @@ describe('AgentOps', () => {
         });
       });
 
+      describe('deleteAgentGroup()', () => {
+        test('0: Method is implemented', async () => {
+          expect(AgentOps.deleteAgentGroup).toBeDefined();
+        });
+
+        test('1: Delete IdentityGatewayAgent group', async () => {
+          const groupId = 'FrodoOpsTestGatewayAgentGroup1';
+
+          await AgentApi.putAgentGroupByTypeAndId({
+            agentType: 'IdentityGatewayAgent',
+            agentGroupId: groupId,
+            agentGroupData: {
+              _id: groupId,
+              _type: {
+                _id: 'IdentityGatewayAgent',
+                name: 'Identity Gateway Agents',
+                collection: true,
+              },
+              status: 'Active',
+              igTokenIntrospection: 'None',
+              igCdssoLoginUrlTemplate: null,
+              igCdssoRedirectUrls: [],
+            },
+            state,
+          });
+
+          await AgentOps.deleteAgentGroup({ groupId, state });
+
+          const groups = await AgentOps.readAgentGroups({ state });
+          expect(groups.some((group) => group._id === groupId)).toBe(false);
+        });
+      });
+
       describe('deleteIdentityGatewayAgent()', () => {
         test('0: Method is implemented', async () => {
           expect(AgentOps.deleteIdentityGatewayAgent).toBeDefined();
