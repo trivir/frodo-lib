@@ -28,6 +28,7 @@
  * four fails the walk.
  */
 import { jest } from '@jest/globals';
+import { AgentType } from '../api/AgentApi';
 import { BULK_ITEM_METHODS } from '../test/deleteFunctionsCoverage';
 import {
   REQUEST_SEGMENT_ACCEPTED,
@@ -378,6 +379,27 @@ const ROWS: Row[] = [
     method: 'authz.resourceType.deleteResourceType',
     idRule: 'segment',
     call: (f, id) => f.authz.resourceType.deleteResourceType(id),
+  },
+  {
+    method: 'agent.deleteAgentGroup',
+    idRule: 'segment',
+    label: 'id, type known',
+    call: (f, id) => f.agent.deleteAgentGroup(id, 'IdentityGatewayAgent'),
+  },
+  {
+    method: 'agent.deleteAgentGroup',
+    idRule: 'segment',
+    label: 'id, type not known',
+    foundInList: true,
+    call: (f, id) => f.agent.deleteAgentGroup(id),
+  },
+  {
+    method: 'agent.deleteAgentGroup',
+    idRule: 'segment',
+    label: 'type',
+    // an empty type is no type: the function finds the type of the agent
+    exclude: (id) => id === '',
+    call: (f, id) => f.agent.deleteAgentGroup('a-group', id as AgentType),
   },
   {
     method: 'cloud.adminFed.deleteAdminFederationProvider',

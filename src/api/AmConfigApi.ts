@@ -67,6 +67,7 @@ export type EntitySubInfo = {
   // header is present, valid token or not, distinct from a normal 401 for a
   // bad credential. Set this so getConfigEntity() skips attaching one.
   anonymous?: boolean;
+  deletable?: boolean;
 };
 
 export type ConfigEntitySkeleton =
@@ -198,6 +199,55 @@ export async function putConfigEntity({
   } catch (error) {
     throw new FrodoError(
       `Error putting config entity at resource path '${urlString}'`,
+      error
+    );
+  } finally {
+    state.setRealm(currentRealm);
+  }
+}
+
+/**
+ * Deletes a single am config entity at the given realm and path
+ * @param {string} path path to the entity
+ * @param {string} version the api resource version
+ * @param {string} protocol the api protocol version
+ * @param {string} realm realm that the entity is in (or leave undefined to get global entity)
+ * @returns {Promise<ConfigEntitySkeleton>} the config entity data
+ */
+export async function deleteConfigEntity({
+  state,
+  path,
+  version,
+  protocol,
+  realm,
+}: {
+  state: State;
+  path: string;
+  version: string;
+  protocol?: string;
+  realm?: string;
+}): Promise<ConfigEntitySkeleton> {
+  const currentRealm = state.getRealm();
+  if (realm) {
+    state.setRealm(realm);
+  }
+  const urlString = `${state.getHost()}/json${getRealmPathGlobal(
+    !realm,
+    state
+  )}${path}`;
+  try {
+    const axios = generateAmApi({
+      resource: getApiConfig(protocol ? protocol : DEFAULT_PROTOCOL, version),
+      requiredScopes: [Constants.AVAILABLE_SCOPES.AmFullScope],
+      state,
+    });
+    const { data } = await axios.get(urlString, {
+      withCredentials: true,
+    });
+    return data;
+  } catch (error) {
+    throw new FrodoError(
+      `Error deleting config entity from resource path '${urlString}'`,
       error
     );
   } finally {

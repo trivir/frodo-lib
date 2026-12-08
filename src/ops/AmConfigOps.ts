@@ -2,6 +2,7 @@ import {
   AmConfigEntitiesInterface,
   ConfigEntitySkeleton,
   ConfigSkeleton,
+  deleteConfigEntity,
   EntityInfo,
   getConfigEntity,
   putConfigEntity,
@@ -53,12 +54,28 @@ export type AmConfig = {
    * Import all other AM config entities
    * @param {ConfigEntityExportInterface} importData The config import data
    * @param {ResultCallback} resultCallback Optional callback to process individual results
-   * @returns {Promise<ConfigSkeleton | null>} a promise that resolves to a config object containing global and realm config entities, or null if no import was performed
+   * @returns {Promise<AmConfigEntityInterface[]>} a promise that resolves to an array of imported AM config entities
    */
   importAmConfigEntities(
     importData: ConfigEntityExportInterface,
     resultCallback?: ResultCallback<AmConfigEntityInterface>
-  ): Promise<ConfigSkeleton | null>;
+  ): Promise<AmConfigEntityInterface[]>;
+  /**
+   * Delete all other AM config entities
+   * @param {string} entityId If specified, only deletes entities with the specified ID
+   * @param {AmEntityType} entityType If specified, only deletes entities of the specified type
+   * @param {boolean} onlyRealm Delete config only from the active realm. If onlyGlobal is also active, then it will also delete the global config.
+   * @param {boolean} onlyGlobal Delete global config only. If onlyRealm is also active, then it will also delete the active realm config.
+   * @param {ResultCallback} resultCallback Optional callback to process individual results
+   * @returns {Promise<AmConfigEntityInterface[]>} a promise that resolves to an array of deleted AM config entities
+   */
+  deleteAmConfigEntities(
+    entityId?: string,
+    entityType?: AmEntityType,
+    onlyRealm?: boolean,
+    onlyGlobal?: boolean,
+    resultCallback?: ResultCallback<AmConfigEntityInterface>
+  ): Promise<AmConfigEntityInterface[]>;
 };
 
 export default (state: State): AmConfig => {
@@ -85,8 +102,24 @@ export default (state: State): AmConfig => {
     async importAmConfigEntities(
       importData: ConfigEntityExportInterface,
       resultCallback = void 0
-    ): Promise<ConfigSkeleton | null> {
+    ): Promise<AmConfigEntityInterface[]> {
       return importAmConfigEntities({ importData, resultCallback, state });
+    },
+    async deleteAmConfigEntities(
+      entityId?: string,
+      entityType?: AmEntityType,
+      onlyRealm: boolean = false,
+      onlyGlobal: boolean = false,
+      resultCallback = void 0
+    ): Promise<AmConfigEntityInterface[]> {
+      return deleteAmConfigEntities({
+        entityId,
+        entityType,
+        onlyRealm,
+        onlyGlobal,
+        resultCallback,
+        state,
+      });
     },
   };
 };
@@ -99,6 +132,21 @@ export interface ConfigEntityExportInterface {
     Record<string, Record<string, AmConfigEntityInterface>>
   >;
 }
+
+export type AmEntityType =
+  | 'applicationTypes'
+  | 'authenticationChains'
+  | 'authenticationModules'
+  | 'authenticationTreesConfiguration'
+  | 'conditionTypes'
+  | 'decisionCombiners'
+  | 'secrets'
+  | 'serverInformation'
+  | 'serverVersion'
+  | 'subjectAttributes'
+  | 'subjectTypes'
+  | 'webhookService'
+  | 'wsEntity';
 
 const ALL_DEPLOYMENTS = [
   Constants.CLASSIC_DEPLOYMENT_TYPE_KEY,
@@ -117,7 +165,7 @@ const TRUE_QUERY_FILTER = 'true';
  * Consists of all AM entities that are not currently being exported elsewhere in Frodo.
  * Endpoints and resource versions were scraped directly from the Amster entity reference documentation: https://backstage.forgerock.com/docs/amster/7.5/entity-reference/preface.html
  */
-const AM_ENTITIES: Record<string, EntityInfo> = {
+const AM_ENTITIES: Record<AmEntityType, EntityInfo> = {
   applicationTypes: {
     realm: { path: '/applicationtypes', version: '1.0' },
     deployments: ALL_DEPLOYMENTS,
@@ -131,11 +179,13 @@ const AM_ENTITIES: Record<string, EntityInfo> = {
       importWithId: true,
       queryFilter: TRUE_QUERY_FILTER,
       deniedInCloudRootRealm: true,
+      deletable: true,
     },
     global: {
       path: '/global-config/authentication/chains',
       version: '1.0',
       deployments: FULL_AM_DEPLOYMENT,
+      deletable: false,
     },
     deployments: ALL_DEPLOYMENTS,
   },
@@ -158,6 +208,7 @@ const AM_ENTITIES: Record<string, EntityInfo> = {
     global: {
       path: '/global-config/authentication/authenticationtrees',
       version: '1.0',
+      deletable: false,
     },
     deployments: FULL_AM_DEPLOYMENT,
   },
@@ -226,12 +277,14 @@ const AM_ENTITIES: Record<string, EntityInfo> = {
       importWithId: true,
       queryFilter: TRUE_QUERY_FILTER,
       deniedInCloudRootRealm: true,
+      deletable: true,
     },
     global: {
       path: '/global-config/webhooks',
       version: '1.0',
       ifMatch: '*',
       deployments: FULL_AM_DEPLOYMENT,
+      deletable: false,
     },
     deployments: ALL_DEPLOYMENTS,
   },
@@ -241,6 +294,7 @@ const AM_ENTITIES: Record<string, EntityInfo> = {
       version: '2.0',
       importWithId: true,
       deniedInCloudRootRealm: true,
+      deletable: true,
     },
     deployments: ALL_DEPLOYMENTS,
     queryFilter: TRUE_QUERY_FILTER,
@@ -409,7 +463,7 @@ export async function getConfigEntities({
  * Put all other AM config entities
  * @param {ConfigSkeleton} config the config object containing global and realm config entities
  * @param {ResultCallback} resultCallback Optional callback to process individual results
- * @returns {Promise<ConfigSkeleton>} a promise that resolves to a config object containing global and realm config entities
+ * @returns {Promise<AmConfigEntityInterface[]>} a promise that resolves to an array of deleted config entities
  */
 export async function putConfigEntities({
   config,
@@ -419,13 +473,10 @@ export async function putConfigEntities({
   config: ConfigSkeleton;
   resultCallback: ResultCallback<ConfigEntitySkeleton>;
   state: State;
-}): Promise<ConfigSkeleton> {
+}): Promise<AmConfigEntityInterface[]> {
   const realms = config.realm ? Object.keys(config.realm) : [];
   const stateRealms = realms.map(getRealmUsingExportFormat);
-  const entities = {
-    global: {},
-    realm: Object.fromEntries(realms.map((r) => [r, {}])),
-  } as ConfigSkeleton;
+  const entities = [];
   for (const [key, entityInfo] of Object.entries(AM_ENTITIES)) {
     if (entityInfo.readonly) {
       continue;
@@ -442,10 +493,7 @@ export async function putConfigEntities({
       config.global[key]
     ) {
       for (const [id, entityData] of Object.entries(config.global[key])) {
-        if (!entities.global[key]) {
-          entities.global[key] = {};
-        }
-        const result: ConfigEntitySkeleton = await getResult(
+        const result: AmConfigEntityInterface = await getResult(
           resultCallback,
           `Error putting entity '${id}' of type '${key}' to global resource path '${entityInfo.global.path}'`,
           putConfigEntity,
@@ -461,7 +509,7 @@ export async function putConfigEntities({
           }
         );
         if (result) {
-          entities.global[key][id] = result;
+          entities.push(result);
         }
       }
     }
@@ -478,10 +526,7 @@ export async function putConfigEntities({
         for (const [id, entityData] of Object.entries(
           config.realm[realms[i]][key]
         )) {
-          if (!entities.realm[realms[i]][key]) {
-            entities.realm[realms[i]][key] = {};
-          }
-          const result: ConfigEntitySkeleton = await getResult(
+          const result: AmConfigEntityInterface = await getResult(
             resultCallback,
             `Error putting entity '${id}' of type '${key}' to realm resource path '${entityInfo.realm.path}'`,
             putConfigEntity,
@@ -498,7 +543,174 @@ export async function putConfigEntities({
             }
           );
           if (result) {
-            entities.realm[realms[i]][key][id] = result;
+            entities.push(result);
+          }
+        }
+      }
+    }
+  }
+  return entities;
+}
+
+/**
+ * Delete all other AM config entities
+ * @param {string} entityId If specified, only deletes entities with the specified ID
+ * @param {AmEntityType} entityType If specified, only deletes entities of the specified type
+ * @param {boolean} onlyRealm Delete config only from the active realm. If onlyGlobal is also active, then it will also delete the global config.
+ * @param {boolean} onlyGlobal Delete global config only. If onlyRealm is also active, then it will also delete the active realm config.
+ * @param {ResultCallback} resultCallback Optional callback to process individual results
+ * @returns {Promise<AmConfigEntityInterface[]>} a promise that resolves to an array of deleted config entities
+ */
+export async function deleteConfigEntities({
+  entityId,
+  entityType,
+  onlyRealm = false,
+  onlyGlobal = false,
+  resultCallback = void 0,
+  state,
+}: {
+  entityId?: string;
+  entityType?: AmEntityType;
+  onlyRealm?: boolean;
+  onlyGlobal?: boolean;
+  resultCallback: ResultCallback<AmConfigEntityInterface>;
+  state: State;
+}): Promise<AmConfigEntityInterface[]> {
+  const realms = await getRealmsForExport({ state });
+  const stateRealms = realms.map(getRealmUsingExportFormat);
+  const entities: AmConfigEntityInterface[] = [];
+  for (const [key, entityInfo] of Object.entries(AM_ENTITIES).filter(
+    ([k]) => !entityType || k === entityType
+  )) {
+    if (entityInfo.readonly) {
+      continue;
+    }
+    const deploymentAllowed =
+      entityInfo.deployments &&
+      entityInfo.deployments.includes(state.getDeploymentType());
+    if (
+      (onlyGlobal || !onlyRealm) &&
+      entityInfo.global &&
+      entityInfo.global.deletable &&
+      ((entityInfo.global.deployments &&
+        entityInfo.global.deployments.includes(state.getDeploymentType())) ||
+        (entityInfo.global.deployments == undefined && deploymentAllowed))
+    ) {
+      const readResult = await getResult(
+        getErrorCallback(resultCallback),
+        `Error getting '${key}' from resource path '${entityInfo.global.path}'`,
+        getConfigEntity,
+        {
+          state,
+          path: entityInfo.global.path,
+          version: entityInfo.global.version,
+          protocol: entityInfo.global.protocol,
+          anonymous: entityInfo.global.anonymous,
+          queryFilter: entityInfo.global.queryFilter
+            ? entityInfo.global.queryFilter
+            : entityInfo.queryFilter,
+          action: entityInfo.global.action
+            ? entityInfo.global.action
+            : entityInfo.action,
+        }
+      );
+      if (readResult) {
+        const amEntities: AmConfigEntityInterface[] =
+          (readResult.result as AmConfigEntityInterface[]) || [readResult];
+        for (const entity of amEntities.filter(
+          (e) => !entityId || e._id === entityId
+        )) {
+          const path = `${entityInfo.global.path}/${entity._id}`;
+          const result = await getResult(
+            resultCallback,
+            `Error deleting entity ${key} from resource path '${path}'`,
+            deleteConfigEntity,
+            {
+              state,
+              path,
+              version: entityInfo.global.version,
+              protocol: entityInfo.global.protocol,
+            }
+          );
+          if (result) {
+            entities.push(result);
+          }
+        }
+      }
+    }
+    if (
+      (!onlyGlobal || onlyRealm) &&
+      entityInfo.realm &&
+      entityInfo.realm.deletable &&
+      ((entityInfo.realm.deployments &&
+        entityInfo.realm.deployments.includes(state.getDeploymentType())) ||
+        (entityInfo.realm.deployments == undefined && deploymentAllowed))
+    ) {
+      const activeRealm = state.getRealm();
+      for (let i = 0; i < realms.length; i++) {
+        if (
+          (activeRealm.startsWith('/') ? activeRealm : '/' + activeRealm) !==
+          stateRealms[i]
+        ) {
+          debugMessage({
+            message: `AmConfigOps.deleteConfigEntities: skipping realm: ${activeRealm}`,
+            state,
+          });
+          continue;
+        }
+        if (
+          entityInfo.realm.deniedInCloudRootRealm &&
+          skipsDeniedRootRealmRequests({
+            realm: stateRealms[i],
+            state,
+          })
+        ) {
+          debugMessage({
+            message: `AmConfigOps.deleteConfigEntities: skipping '${key}' in the root realm, which Identity Cloud denies`,
+            state,
+          });
+          continue;
+        }
+        const readResult: ConfigEntitySkeleton = await getResult(
+          getErrorCallback(resultCallback),
+          `Error getting '${key}' from resource path '${entityInfo.realm.path}'`,
+          getConfigEntity,
+          {
+            state,
+            path: entityInfo.realm.path,
+            version: entityInfo.realm.version,
+            protocol: entityInfo.realm.protocol,
+            realm: stateRealms[i],
+            queryFilter: entityInfo.realm.queryFilter
+              ? entityInfo.realm.queryFilter
+              : entityInfo.queryFilter,
+            action: entityInfo.realm.action
+              ? entityInfo.realm.action
+              : entityInfo.action,
+          }
+        );
+        if (readResult) {
+          const amEntities: AmConfigEntityInterface[] =
+            (readResult.result as AmConfigEntityInterface[]) || [readResult];
+          for (const entity of amEntities.filter(
+            (e) => !entityId || e._id === entityId
+          )) {
+            const path = `${entityInfo.realm.path}/${entity._id}`;
+            const result = await getResult(
+              resultCallback,
+              `Error deleting entity ${key} from resource path '${path}'`,
+              deleteConfigEntity,
+              {
+                state,
+                path,
+                version: entityInfo.global.version,
+                protocol: entityInfo.global.protocol,
+                realm: stateRealms[i],
+              }
+            );
+            if (result) {
+              entities.push(result);
+            }
           }
         }
       }
@@ -581,7 +793,7 @@ export async function exportAmConfigEntities({
  * Import all other AM config entities
  * @param {ConfigEntityExportInterface} importData The config import data
  * @param {ResultCallback} resultCallback Optional callback to process individual results
- * @returns {Promise<ConfigSkeleton | null>} a promise that resolves to a config object containing global and realm config entities, or null if no import was performed
+ * @returns {Promise<AmConfigEntityInterface[]>} imported AM config entities
  */
 export async function importAmConfigEntities({
   importData,
@@ -591,9 +803,9 @@ export async function importAmConfigEntities({
   importData: ConfigEntityExportInterface;
   resultCallback?: ResultCallback<AmConfigEntityInterface>;
   state: State;
-}): Promise<ConfigSkeleton | null> {
+}): Promise<AmConfigEntityInterface[]> {
   debugMessage({
-    message: `ServiceOps.importAmConfigEntities: start`,
+    message: `AmConfigOps.importAmConfigEntities: start`,
     state,
   });
   const result = await putConfigEntities({
@@ -602,13 +814,46 @@ export async function importAmConfigEntities({
     state,
   });
   debugMessage({ message: `AmConfigOps.importAmConfigEntities: end`, state });
-  // If no import was accomplished, return null
-  if (
-    Object.keys(result.global).length === 0 &&
-    !Object.values(result.realm).find((r) => Object.keys(r).length > 0)
-  ) {
-    return null;
-  }
+  return result;
+}
+
+/**
+ * Delete all other AM config entities
+ * @param {string} entityId If specified, only deletes entities with the specified ID
+ * @param {AmEntityType} entityType If specified, only deletes entities of the specified type
+ * @param {boolean} onlyRealm Delete config only from the active realm. If onlyGlobal is also active, then it will also delete the global config.
+ * @param {boolean} onlyGlobal Delete global config only. If onlyRealm is also active, then it will also delete the active realm config.
+ * @param {ResultCallback} resultCallback Optional callback to process individual results
+ * @returns {Promise<AmConfigEntityInterface[]>} a promise that resolves to an array of deleted AM config entities
+ */
+export async function deleteAmConfigEntities({
+  entityId,
+  entityType,
+  onlyRealm = false,
+  onlyGlobal = false,
+  resultCallback = void 0,
+  state,
+}: {
+  entityId?: string;
+  entityType?: AmEntityType;
+  onlyRealm?: boolean;
+  onlyGlobal?: boolean;
+  resultCallback?: ResultCallback<AmConfigEntityInterface>;
+  state: State;
+}): Promise<AmConfigEntityInterface[]> {
+  debugMessage({
+    message: `AmConfigOps.deleteAmConfigEntities: start`,
+    state,
+  });
+  const result = await deleteConfigEntities({
+    entityId,
+    entityType,
+    onlyRealm,
+    onlyGlobal,
+    resultCallback,
+    state,
+  });
+  debugMessage({ message: `AmConfigOps.deleteAmConfigEntities: end`, state });
   return result;
 }
 

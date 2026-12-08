@@ -1217,6 +1217,22 @@ exports[`AgentOps Cloud Tests deleteAIAgent() 3: Delete non-existent AI agent 'F
   alpha realm AI agent 'FrodoOpsTestNonExistentAIAgent' not found!"
 `;
 
+exports[`AgentOps Cloud Tests deleteAgentGroup() 1: Delete IdentityGatewayAgent group 1`] = `
+{
+  "_id": "FrodoOpsTestGatewayAgentGroup1",
+  "_rev": "-157207688",
+  "_type": {
+    "_id": "IdentityGatewayAgent",
+    "collection": true,
+    "name": "Identity Gateway Agents",
+  },
+  "igCdssoLoginUrlTemplate": null,
+  "igCdssoRedirectUrls": [],
+  "igTokenIntrospection": "None",
+  "status": "Active",
+}
+`;
+
 exports[`AgentOps Cloud Tests deleteIdentityGatewayAgent() 2: Delete agent of wrong type 'FrodoOpsTestJavaAgent9' (J2EEAgent) 1`] = `
 "Error deleting alpha realm identity gateway agent FrodoOpsTestJavaAgent9
   alpha realm identity gateway agent 'FrodoOpsTestJavaAgent9' not found!"

@@ -26,6 +26,7 @@ jest.unstable_mockModule('../api/AgentApi', () => ({
   getAgentTypes: jest.fn(),
   putAgentByTypeAndId,
   putAgentGroupByTypeAndId: jest.fn(),
+  deleteAgentGroupByTypeAndId: jest.fn(),
 }));
 
 const createManagedObject = jest.fn(async (_args?: any): Promise<any> => ({}));
