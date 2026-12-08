@@ -1,3 +1,4 @@
+import { RequestFormSkeleton } from '../../api/cloud/iga/IgaRequestFormApi';
 import * as IgaRequestTypeApi from '../../api/cloud/iga/IgaRequestTypeApi';
 import { RequestTypeSchemas } from '../../api/cloud/iga/IgaRequestTypeApi';
 import { state } from '../../index';
@@ -6,6 +7,7 @@ import {
   autoSetupPolly,
   setupPollyRecordingContext,
 } from '../../utils/AutoSetupPolly';
+import { stageRequestForm } from './SharedSetup';
 
 const EXAMPLE_SCHEMAS: RequestTypeSchemas = {
   common: [
@@ -369,6 +371,33 @@ export const requestType6: IgaRequestTypeApi.RequestTypeSkeleton = {
   },
 };
 
+export const requestType7: IgaRequestTypeApi.RequestTypeSkeleton = {
+  id: '53fe3a98-a93f-4daf-a84d-78c398a4cbab',
+  displayName: 'test_request_type_7',
+  workflow: {},
+};
+
+const formId1 = 'fd109710-a56e-4e90-b6f1-ba79ca3931ba';
+
+export const requestTypeForm1: RequestFormSkeleton = {
+  id: formId1,
+  name: 'test_request_type_form_1',
+  type: 'request',
+  description: 'This is a test request form',
+  categories: {
+    applicationType: null,
+    objectType: null,
+    operation: 'create',
+  },
+  form: {},
+  assignments: [
+    {
+      formId: formId1,
+      objectId: `requestType/${requestType7.id}`,
+    },
+  ],
+};
+
 export async function stageRequestType(
   type: IgaRequestTypeApi.RequestTypeSkeleton,
   createNew = false
@@ -413,6 +442,10 @@ export function setup() {
       await stageRequestType(requestType5, true);
       // setup requestType6 - delete if exists, then create
       await stageRequestType(requestType6, true);
+      // setup requestType7 - delete if exists, then create
+      await stageRequestType(requestType7, true);
+      // setup requestForm7 - delete if exists, then create
+      await stageRequestForm(requestTypeForm1, true);
     }
   });
   // in recording mode, delete test data after recording
@@ -424,6 +457,8 @@ export function setup() {
       await stageRequestType(requestType4);
       await stageRequestType(requestType5);
       await stageRequestType(requestType6);
+      await stageRequestForm(requestTypeForm1);
+      await stageRequestType(requestType7);
     }
   });
 }

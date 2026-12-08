@@ -736,6 +736,7 @@ export async function exportFullConfiguration({
           exportRequestTypes,
           {
             options: {
+              deps: true,
               onlyCustom,
               useStringArrays,
             },
@@ -1517,6 +1518,7 @@ async function importEverything({
       {
         importData: importData.global,
         options: {
+          deps: true,
           onlyCustom,
         },
         resultCallback: errorCallback,
