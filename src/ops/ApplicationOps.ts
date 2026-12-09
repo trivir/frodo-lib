@@ -17,7 +17,7 @@ import { Saml2ProviderSkeleton } from '../api/Saml2Api';
 import { getScriptByName, type ScriptSkeleton } from '../api/ScriptApi';
 import constants from '../shared/Constants';
 import { State } from '../shared/State';
-import { decode } from '../utils/Base64Utils';
+import { decode, encode } from '../utils/Base64Utils';
 import {
   createProgressIndicator,
   debugMessage,
@@ -1392,22 +1392,29 @@ async function importDependencies({
     // oauth2clients
     if (isOidcApplication(applicationData)) {
       const clientId = getOAuth2ClientId(applicationData);
-      try {
-        await importOAuth2Client({
-          clientId,
-          importData: importData as OAuth2ClientExportInterface,
-          options: { deps: true },
-          state,
-        });
-      } catch (error) {
-        errors.push(error);
+
+      if (clientId && importData.application?.[clientId]) {
+        try {
+          await importOAuth2Client({
+            clientId,
+            importData: importData as OAuth2ClientExportInterface,
+            options: { deps: true },
+            state,
+          });
+        } catch (error) {
+          errors.push(error);
+        }
       }
     }
     // saml entity providers and circles of trust
     if (isSaml2Application(applicationData)) {
       // saml IDPs
       const saml2IdpId = getSaml2IdpEntityId(applicationData);
-      if (saml2IdpId) {
+      if (
+        saml2IdpId &&
+        (importData.saml?.hosted?.[encode(saml2IdpId, false)] ||
+          importData.saml?.remote?.[encode(saml2IdpId, false)])
+      ) {
         try {
           await importSaml2Provider({
             entityId: saml2IdpId,
@@ -1421,7 +1428,11 @@ async function importDependencies({
       }
       // saml SPs
       const saml2SpId = getSaml2SpEntityId(applicationData);
-      if (saml2SpId) {
+      if (
+        saml2SpId &&
+        (importData.saml?.hosted?.[encode(saml2SpId, false)] ||
+          importData.saml?.remote?.[encode(saml2SpId, false)])
+      ) {
         try {
           await importSaml2Provider({
             entityId: saml2SpId,
@@ -1434,20 +1445,22 @@ async function importDependencies({
         }
       }
       // circles of trust
-      try {
-        await importCirclesOfTrust({
-          entityProviders: [saml2IdpId, saml2SpId],
-          importData: importData as CirclesOfTrustExportInterface,
-          state,
-        });
-      } catch (error) {
-        errors.push(error);
+      if (importData.saml?.cot) {
+        try {
+          await importCirclesOfTrust({
+            entityProviders: [saml2IdpId, saml2SpId],
+            importData: importData as CirclesOfTrustExportInterface,
+            state,
+          });
+        } catch (error) {
+          errors.push(error);
+        }
       }
     }
     // connectors and mappings
     if (isProvisioningApplication(applicationData)) {
       const connectorId = getConnectorId(applicationData);
-      if (connectorId && importData.connector) {
+      if (connectorId && importData.connector?.[connectorId]) {
         try {
           await importConnector({
             connectorId,

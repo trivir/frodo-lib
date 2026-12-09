@@ -59,6 +59,10 @@ function mockState() {
 /** two OIDC applications and one bookmark application */
 function importData(): any {
   return {
+    application: {
+      'client-1': {},
+      'client-2': {},
+    },
     managedApplication: {
       'id-1': {
         _id: 'id-1',

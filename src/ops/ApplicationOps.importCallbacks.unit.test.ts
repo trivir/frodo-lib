@@ -81,6 +81,10 @@ function rootCause(error: any): any {
 function importData(withGlossary = false): any {
   const glossary = withGlossary ? { glossary: { color: 'red' } } : {};
   return {
+    application: {
+      'client-1': {},
+      'client-2': {},
+    },
     managedApplication: {
       'id-1': {
         _id: 'id-1',
