@@ -384,12 +384,27 @@ export async function updateEmailTemplate({
   state: State;
 }): Promise<EmailTemplateSkeleton> {
   try {
-    const template = await putConfigEntity({
-      entityId: `${EMAIL_TEMPLATE_TYPE}/${templateId}`,
-      entityData: templateData,
-      state,
-    });
-    return template as EmailTemplateSkeleton;
+    let template: EmailTemplateSkeleton;
+
+    try {
+      template = (await putConfigEntity({
+        entityId: `${EMAIL_TEMPLATE_TYPE}/${templateId}`,
+        entityData: templateData,
+        state,
+      })) as EmailTemplateSkeleton;
+    } catch (error) {
+      if (!isNotFoundError(error)) {
+        throw error;
+      }
+
+      template = (await putConfigEntity({
+        entityId: `${EMAIL_TEMPLATE_TYPE}/${templateId}`,
+        entityData: templateData,
+        state,
+      })) as EmailTemplateSkeleton;
+    }
+
+    return template;
   } catch (error) {
     throw new FrodoError(`Error updating email template ${templateId}`, error);
   }
