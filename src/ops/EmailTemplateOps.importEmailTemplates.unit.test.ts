@@ -159,6 +159,39 @@ describe('importEmailTemplates, without a result callback', () => {
     ).rejects.toThrow();
     expect(written).toEqual([]);
   });
+
+  test('retries a template once when the PUT returns 404', async () => {
+    const failure = httpError(404);
+    let attempts = 0;
+
+    putConfigEntity.mockImplementation(
+      async ({ entityId, entityData }: any) => {
+        written.push(entityId);
+
+        if (entityId === 'emailTemplate/updatePassword' && attempts++ === 0) {
+          throw failure;
+        }
+
+        return entityData;
+      }
+    );
+
+    const result = await importEmailTemplates({
+      importData: importDataOf('updatePassword', 'welcome'),
+      state,
+    });
+
+    expect(idsOf(result)).toEqual([
+      'emailTemplate/updatePassword',
+      'emailTemplate/welcome',
+    ]);
+
+    expect(written).toEqual([
+      'emailTemplate/updatePassword',
+      'emailTemplate/updatePassword',
+      'emailTemplate/welcome',
+    ]);
+  });
 });
 
 describe('importEmailTemplates, with a result callback', () => {
