@@ -101,6 +101,10 @@ describe('AgentApi', () => {
     id: 'FrodoTestAIAgent3',
     type: 'AIAgent' as AgentApi.AgentType,
   };
+  const gatewayGroup = {
+    id: 'FrodoTestGatewayAgentGroup1',
+    type: 'IdentityGatewayAgent' as const,
+  };
   // in recording mode, setup test data before recording
   beforeAll(async () => {
     if (process.env.FRODO_POLLY_MODE === 'record') {
@@ -349,6 +353,24 @@ describe('AgentApi', () => {
         await AgentApi.deleteAgentByTypeAndId({
           agentType: ai3.type,
           agentId: ai3.id,
+          state,
+        });
+        // setup gateway agent group for deletion
+        await AgentApi.putAgentGroupByTypeAndId({
+          agentType: gatewayGroup.type,
+          agentGroupId: gatewayGroup.id,
+          agentGroupData: {
+            _id: gatewayGroup.id,
+            _type: {
+              _id: 'IdentityGatewayAgent',
+              name: 'Identity Gateway Agents',
+              collection: true,
+            },
+            status: 'Active',
+            igTokenIntrospection: 'None',
+            igCdssoLoginUrlTemplate: null,
+            igCdssoRedirectUrls: [],
+          },
           state,
         });
       } catch (error) {
@@ -816,7 +838,42 @@ describe('AgentApi', () => {
         test('0: Method is implemented', async () => {
           expect(AgentApi.putAgentGroupByTypeAndId).toBeDefined();
         });
-        // TODO: Write tests
+
+        test(`1: Put ${gatewayGroup.type} group '${gatewayGroup.id}'`, async () => {
+          const response = await AgentApi.putAgentGroupByTypeAndId({
+            agentType: gatewayGroup.type,
+            agentGroupId: gatewayGroup.id,
+            agentGroupData: {
+              _id: gatewayGroup.id,
+              _type: {
+                _id: 'IdentityGatewayAgent',
+                name: 'Identity Gateway Agents',
+                collection: true,
+              },
+              status: 'Active',
+              igTokenIntrospection: 'None',
+              igCdssoLoginUrlTemplate: null,
+              igCdssoRedirectUrls: [],
+            },
+            state,
+          });
+          expect(response).toMatchSnapshot();
+        });
+      });
+
+      describe('deleteAgentGroupByTypeAndId()', () => {
+        test('0: Method is implemented', async () => {
+          expect(AgentApi.deleteAgentGroupByTypeAndId).toBeDefined();
+        });
+
+        test(`1: Delete ${gatewayGroup.type} group '${gatewayGroup.id}'`, async () => {
+          const response = await AgentApi.deleteAgentGroupByTypeAndId({
+            agentType: gatewayGroup.type,
+            agentGroupId: gatewayGroup.id,
+            state,
+          });
+          expect(response).toMatchSnapshot();
+        });
       });
 
       describe('deleteAgentByTypeAndId()', () => {

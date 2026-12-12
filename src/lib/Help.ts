@@ -616,6 +616,16 @@ export const helpMetadata: MethodHelpDoc[] = [
   },
   {
     typeName: "Agent",
+    methodName: "deleteAgentGroup",
+    signature: "deleteAgentGroup(groupId: string): Promise<void>",
+    description: "Delete agent group by id.",
+    params: [
+      { name: "groupId", type: "string", description: "agent group id/name", required: true },
+    ],
+    returns: "",
+  },
+  {
+    typeName: "Agent",
     methodName: "exportAgentGroup",
     signature: "exportAgentGroup(groupId: string): Promise<AgentGroupExportInterface>",
     description: "Export a single agent group by id. The response can be saved to file as is.",

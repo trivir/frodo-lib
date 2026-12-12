@@ -1,5 +1,6 @@
 import {
   deleteAgentByTypeAndId as _deleteAgentByTypeAndIdApi,
+  deleteAgentGroupByTypeAndId as _deleteAgentGroupByTypeAndId,
   findAgentByTypeAndId as _findAgentByTypeAndId,
   getAgentByTypeAndId as _getAgentByTypeAndId,
   getAgentGroups as _getAgentGroups,
@@ -509,6 +510,15 @@ export type Agent = {
    */
   readAgentGroups(): Promise<AgentGroupSkeleton[]>;
   /**
+   * Delete agent group by id.
+   * @param {string} groupId agent group id/name
+   * @throws {FrodoError} If no agent group has the id,
+   * if more than one has, or if the group cannot be deleted.
+   * @throws {FrodoError} with the code `OPERATION_NOT_AVAILABLE`
+   * if the realm does not offer agents
+   */
+  deleteAgentGroup(groupId: string): Promise<void>;
+  /**
    * Export a single agent group by id. The response can be saved to file as is.
    * @param {string} groupId Group id
    * @returns {Promise<AgentGroupExportInterface>} Promise resolving to a AgentGroupExportInterface object.
@@ -807,6 +817,9 @@ export default (state: State): Agent => {
     },
     async readAgentGroups() {
       return readAgentGroups({ state });
+    },
+    async deleteAgentGroup(groupId) {
+      return deleteAgentGroup({ groupId, state });
     },
     async exportAgentGroup(groupId) {
       return exportAgentGroup({ groupId, state });
@@ -3814,6 +3827,51 @@ export async function readAgentGroups({
   } catch (error) {
     throw wrapFailure(
       `Error reading ${getCurrentRealmName(state) + ' realm'} agent groups`,
+      error
+    );
+  }
+}
+
+/**
+ * Delete agent group by id.
+ * @param {object} params structured and named parameters
+ * @param {string} params.groupId agent group id/name
+ * @param {State} params.state state object
+ * @throws {FrodoError} If no agent group has the id,
+ * if more than one has, or if the group cannot be deleted.
+ */
+export async function deleteAgentGroup({
+  groupId,
+  state,
+}: {
+  groupId: string;
+  state: State;
+}): Promise<void> {
+  try {
+    debugMessage({ message: `AgentOps.deleteAgentGroup: start`, state });
+    const groups = (await readAgentGroups({ state })).filter(
+      (group) => group._id === groupId
+    );
+    if (groups.length === 0) {
+      throw new FrodoError(
+        `${getCurrentRealmName(state) + ' realm'} agent group '${groupId}' not found!`
+      );
+    }
+    if (groups.length > 1) {
+      throw new FrodoError(
+        'More than one agent group has this id: none was deleted'
+      );
+    }
+    const [group] = groups;
+    await _deleteAgentGroupByTypeAndId({
+      agentType: group._type._id as AgentType,
+      agentGroupId: group._id,
+      state,
+    });
+    debugMessage({ message: `AgentOps.deleteAgentGroup: end`, state });
+  } catch (error) {
+    throw wrapFailure(
+      `Error deleting ${getCurrentRealmName(state) + ' realm'} agent group ${groupId}`,
       error
     );
   }
