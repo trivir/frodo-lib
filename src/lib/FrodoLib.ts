@@ -54,6 +54,7 @@ import IgaCertificationTemplateOps, {
 } from '../ops/cloud/iga/IgaCertificationTemplateOps';
 import IgaEventOps, { IgaEvent } from '../ops/cloud/iga/IgaEventOps';
 import IgaGlossaryOps, { Glossary } from '../ops/cloud/iga/IgaGlossaryOps';
+import IgaConfigOps, { IgaConfig } from '../ops/cloud/iga/IgaConfigOps'
 import IgaRequestFormOps, {
   RequestForm,
 } from '../ops/cloud/iga/IgaRequestFormOps';
@@ -209,6 +210,7 @@ export type Frodo = {
       requestType: RequestType;
       scope: Scope;
       workflow: Workflow;
+      config: IgaConfig
     };
     log: Log;
     secret: Secret;
@@ -575,6 +577,7 @@ const FrodoLib = (config: StateInterface = {}): Frodo => {
         requestType: IgaRequestTypeOps(state),
         scope: IgaScopeOps(state),
         workflow: IgaWorkflowOps(state),
+        config: IgaConfigOps(state)
       },
       log: LogOps(state),
       secret: SecretsOps(state),
