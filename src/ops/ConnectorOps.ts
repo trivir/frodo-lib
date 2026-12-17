@@ -868,7 +868,7 @@ export async function importConnector({
           connectorData: importData.connector[connectorId],
           state,
         });
-        if (options.deps) {
+        if (options.deps && importData.mapping) {
           for (const connKey of Object.keys(importData.mapping)) {
             response = await updateMapping({
               mappingId: importData.mapping[connKey]._id,
