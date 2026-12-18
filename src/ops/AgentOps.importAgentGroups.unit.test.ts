@@ -26,6 +26,7 @@ jest.unstable_mockModule('../api/AgentApi', () => ({
   getAgentTypes: jest.fn(),
   putAgentByTypeAndId: jest.fn(),
   putAgentGroupByTypeAndId,
+  deleteAgentGroupByTypeAndId: jest.fn(),
 }));
 
 jest.unstable_mockModule('./ManagedObjectOps', () => ({

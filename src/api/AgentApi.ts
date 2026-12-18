@@ -449,3 +449,40 @@ export async function getAgentGroups({
   debugMessage({ message: `AgentApi.getAgentGroups: end`, state });
   return data;
 }
+
+/**
+ * Delete agent group
+ * @param {string} agentType agent type (IdentityGatewayAgent, J2EEAgent, WebAgent, etc.)
+ * @param {string} agentGroupId agent group id
+ * @returns {Promise<AgentGroupSkeleton>} a promise that resolves to an agent group object
+ */
+export async function deleteAgentGroupByTypeAndId({
+  agentType,
+  agentGroupId,
+  state,
+}: {
+  agentType: AgentType;
+  agentGroupId: string;
+  state: State;
+}): Promise<AgentGroupSkeleton> {
+  debugMessage({
+    message: `AgentApi.deleteAgentGroupByTypeAndId: start`,
+    state,
+  });
+  const urlString = util.format(
+    agentGroupURLTemplate,
+    state.getHost(),
+    getCurrentRealmPath(state),
+    agentType,
+    agentGroupId
+  );
+  const { data } = await generateAmApi({
+    resource: getApiConfig(false, agentType === 'AIAgent'),
+    requiredScopes: [Constants.AVAILABLE_SCOPES.AmFullScope],
+    state,
+  }).delete(urlString, {
+    withCredentials: true,
+  });
+  debugMessage({ message: `AgentApi.deleteAgentGroupByTypeAndId: end`, state });
+  return data;
+}

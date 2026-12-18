@@ -1601,6 +1601,22 @@ exports[`AgentApi Cloud Tests deleteAgentByTypeAndId() 4: Delete AIAgent 'FrodoT
 }
 `;
 
+exports[`AgentApi Cloud Tests deleteAgentGroupByTypeAndId() 1: Delete IdentityGatewayAgent group 'FrodoTestGatewayAgentGroup1' 1`] = `
+{
+  "_id": "FrodoTestGatewayAgentGroup1",
+  "_rev": "-157207688",
+  "_type": {
+    "_id": "IdentityGatewayAgent",
+    "collection": true,
+    "name": "Identity Gateway Agents",
+  },
+  "igCdssoLoginUrlTemplate": null,
+  "igCdssoRedirectUrls": [],
+  "igTokenIntrospection": "None",
+  "status": "Active",
+}
+`;
+
 exports[`AgentApi Cloud Tests findAgentById() 1: Find agent 'FrodoTestGatewayAgent1' 1`] = `
 [
   {
@@ -8719,5 +8735,21 @@ exports[`AgentApi Cloud Tests putAgentByTypeAndId() 4: Put AIAgent 'FrodoTestAIA
       "inherited": false,
     },
   },
+}
+`;
+
+exports[`AgentApi Cloud Tests putAgentGroupByTypeAndId() 1: Put IdentityGatewayAgent group 'FrodoTestGatewayAgentGroup1' 1`] = `
+{
+  "_id": "FrodoTestGatewayAgentGroup1",
+  "_rev": "-157207688",
+  "_type": {
+    "_id": "IdentityGatewayAgent",
+    "collection": true,
+    "name": "Identity Gateway Agents",
+  },
+  "igCdssoLoginUrlTemplate": null,
+  "igCdssoRedirectUrls": [],
+  "igTokenIntrospection": "None",
+  "status": "Active",
 }
 `;

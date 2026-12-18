@@ -163,6 +163,14 @@ describe('AmConfigOps', () => {
 
         //TODO: Make tests
       });
+
+      describe('deleteAmConfigEntities()', () => {
+        test('0: Method is implemented', async () => {
+          expect(AmConfigOps.deleteAmConfigEntities).toBeDefined();
+        });
+
+        //TODO: Make tests
+      });
     });
   }
 
@@ -232,6 +240,10 @@ describe('AmConfigOps', () => {
       });
 
       describe('importAmConfigEntities()', () => {
+        //TODO: Make tests
+      });
+
+      describe('deleteAmConfigEntities()', () => {
         //TODO: Make tests
       });
     });

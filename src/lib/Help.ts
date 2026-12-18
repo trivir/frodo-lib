@@ -616,6 +616,17 @@ export const helpMetadata: MethodHelpDoc[] = [
   },
   {
     typeName: "Agent",
+    methodName: "deleteAgentGroup",
+    signature: "deleteAgentGroup( agentGroupId: string, agentType?: AgentType ): Promise<AgentGroupSkeleton>",
+    description: "Delete agent group by id.",
+    params: [
+      { name: "agentGroupId", type: "string", description: "agent group id/name", required: true },
+      { name: "agentType", type: "AgentType", description: "agent type (optional)", required: false },
+    ],
+    returns: "{Promise<AgentGroupSkeleton>} The agent group that got deleted",
+  },
+  {
+    typeName: "Agent",
     methodName: "exportAgentGroup",
     signature: "exportAgentGroup(groupId: string): Promise<AgentGroupExportInterface>",
     description: "Export a single agent group by id. The response can be saved to file as is.",
@@ -763,13 +774,27 @@ export const helpMetadata: MethodHelpDoc[] = [
   {
     typeName: "AmConfig",
     methodName: "importAmConfigEntities",
-    signature: "importAmConfigEntities( importData: ConfigEntityExportInterface, resultCallback?: ResultCallback<AmConfigEntityInterface> ): Promise<ConfigSkeleton | null>",
+    signature: "importAmConfigEntities( importData: ConfigEntityExportInterface, resultCallback?: ResultCallback<AmConfigEntityInterface> ): Promise<AmConfigEntityInterface[]>",
     description: "Import all other AM config entities",
     params: [
       { name: "importData", type: "ConfigEntityExportInterface", description: "The config import data", required: true },
       { name: "resultCallback", type: "ResultCallback", description: "Optional callback to process individual results", required: false },
     ],
-    returns: "{Promise<ConfigSkeleton | null>} a promise that resolves to a config object containing global and realm config entities, or null if no import was performed",
+    returns: "{Promise<AmConfigEntityInterface[]>} a promise that resolves to an array of imported AM config entities",
+  },
+  {
+    typeName: "AmConfig",
+    methodName: "deleteAmConfigEntities",
+    signature: "deleteAmConfigEntities( entityId?: string, entityType?: AmEntityType, onlyRealm?: boolean, onlyGlobal?: boolean, resultCallback?: ResultCallback<AmConfigEntityInterface> ): Promise<AmConfigEntityInterface[]>",
+    description: "Delete all other AM config entities",
+    params: [
+      { name: "entityId", type: "string", description: "If specified, only deletes entities with the specified ID", required: false },
+      { name: "entityType", type: "AmEntityType", description: "If specified, only deletes entities of the specified type", required: false },
+      { name: "onlyRealm", type: "boolean", description: "Delete config only from the active realm. If onlyGlobal is also active, then it will also delete the global config.", required: false },
+      { name: "onlyGlobal", type: "boolean", description: "Delete global config only. If onlyRealm is also active, then it will also delete the active realm config.", required: false },
+      { name: "resultCallback", type: "ResultCallback", description: "Optional callback to process individual results", required: false },
+    ],
+    returns: "{Promise<AmConfigEntityInterface[]>} a promise that resolves to an array of deleted AM config entities",
   },
   {
     typeName: "ApiFactory",

@@ -1,5 +1,6 @@
 import {
   deleteAgentByTypeAndId as _deleteAgentByTypeAndIdApi,
+  deleteAgentGroupByTypeAndId as _deleteAgentGroupByTypeAndId,
   findAgentByTypeAndId as _findAgentByTypeAndId,
   getAgentByTypeAndId as _getAgentByTypeAndId,
   getAgentGroups as _getAgentGroups,
@@ -509,6 +510,17 @@ export type Agent = {
    */
   readAgentGroups(): Promise<AgentGroupSkeleton[]>;
   /**
+   * Delete agent group by id.
+   * @param {string} agentGroupId agent group id/name
+   * @param {AgentType} agentType agent type (optional)
+   * @returns {Promise<AgentGroupSkeleton>} The agent group that got deleted
+   * @throws {FrodoError} If multiple agents with the same id/name (only happens if type not specified)
+   */
+  deleteAgentGroup(
+    agentGroupId: string,
+    agentType?: AgentType
+  ): Promise<AgentGroupSkeleton>;
+  /**
    * Export a single agent group by id. The response can be saved to file as is.
    * @param {string} groupId Group id
    * @returns {Promise<AgentGroupExportInterface>} Promise resolving to a AgentGroupExportInterface object.
@@ -807,6 +819,12 @@ export default (state: State): Agent => {
     },
     async readAgentGroups() {
       return readAgentGroups({ state });
+    },
+    async deleteAgentGroup(
+      agentGroupId: string,
+      agentType?: AgentType
+    ): Promise<AgentGroupSkeleton> {
+      return deleteAgentGroup({ agentGroupId, agentType, state });
     },
     async exportAgentGroup(groupId) {
       return exportAgentGroup({ groupId, state });
@@ -1407,6 +1425,50 @@ export async function deleteAgent({
   } catch (error) {
     throw wrapFailure(
       `Error deleting ${getCurrentRealmName(state) + ' realm'} agent ${agentId}`,
+      error
+    );
+  }
+}
+
+/**
+ * Delete agent group by id.
+ * @param {string} agentGroupId agent group id/name
+ * @param {AgentType} agentType agent type (optional)
+ * @returns {Promise<AgentGroupSkeleton>} The agent group that got deleted
+ * @throws {FrodoError} If multiple agents with the same id/name (only happens if type not specified)
+ */
+export async function deleteAgentGroup({
+  agentGroupId,
+  agentType,
+  state,
+}: {
+  agentGroupId: string;
+  agentType?: AgentType;
+  state: State;
+}): Promise<AgentGroupSkeleton> {
+  try {
+    debugMessage({ message: `AgentOps.deleteAgentGroup: start`, state });
+    if (!agentType) {
+      const groups = (await readAgentGroups({ state })).filter(
+        (group) => group._id === agentGroupId
+      );
+      if (groups.length !== 1) {
+        throw new FrodoError(
+          `Expected only one ${getCurrentRealmName(state) + ' realm'} agent group with ID ${agentGroupId}, but found ${groups.length}`
+        );
+      }
+      agentType = groups[0]._type._id as AgentType;
+    }
+    const response = await _deleteAgentGroupByTypeAndId({
+      agentType,
+      agentGroupId,
+      state,
+    });
+    debugMessage({ message: `AgentOps.deleteAgentGroup: end`, state });
+    return response;
+  } catch (error) {
+    throw wrapFailure(
+      `Error deleting ${getCurrentRealmName(state) + ' realm'} agent group ${agentGroupId}`,
       error
     );
   }

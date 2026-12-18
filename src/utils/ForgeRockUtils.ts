@@ -159,7 +159,7 @@ export function skipsDeniedRootRealmRequests({
   state,
 }: {
   realm: string;
-  onlyRealm: boolean;
+  onlyRealm?: boolean;
   state: State;
 }): boolean {
   return (

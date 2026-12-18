@@ -1,4 +1,5 @@
 import { jest } from '@jest/globals';
+import { deleteAgentGroupByTypeAndId } from '../api/AgentApi';
 
 /**
  * The agent bulk deletes (`deleteAgents`, `deleteAIAgents`,
@@ -30,6 +31,7 @@ jest.unstable_mockModule('../api/AgentApi', () => ({
   getAgentTypes,
   putAgentByTypeAndId: jest.fn(),
   putAgentGroupByTypeAndId: jest.fn(),
+  deleteAgentGroupByTypeAndId: jest.fn(),
 }));
 
 jest.unstable_mockModule('./ManagedObjectOps', () => ({

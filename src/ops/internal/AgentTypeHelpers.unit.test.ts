@@ -1,4 +1,5 @@
 import { jest } from '@jest/globals';
+import { deleteAgentGroupByTypeAndId } from '../../api/AgentApi';
 import { FrodoError } from '../FrodoError';
 
 const getAgentTypes = jest.fn(async (_args?: any): Promise<any> => ({
@@ -15,6 +16,7 @@ jest.unstable_mockModule('../../api/AgentApi', () => ({
   putAgentByTypeAndId: jest.fn(),
   putAgentGroupByTypeAndId: jest.fn(),
   getAgentTypes,
+  deleteAgentGroupByTypeAndId: jest.fn(),
 }));
 
 const { isAgentTypeOffered, readAgentTypeItems } =
