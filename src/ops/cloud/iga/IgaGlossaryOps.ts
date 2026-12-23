@@ -56,7 +56,7 @@ export type Glossary = {
     objectType?: GlossaryObjectType
   ): Promise<GlossarySchemaItemSkeleton<any>[]>;
   /**
-   * Export glossary schema
+   * Export glossary schema by id
    * @param {string} glossaryId the glossary schema id
    * @returns {Promise<GlossarySchemaExportInterface>} a promise that resolves to a glossary schema export object
    */
@@ -77,11 +77,13 @@ export type Glossary = {
    * Export all glossary schemas
    * @param {GlossarySchemaExportOptions} options export options
    * @param {GlossaryObjectType} objectType the glossary schema object type
+   * @param {ResultCallback} resultCallback Optional callback to process individual results
    * @returns {Promise<GlossarySchemaExportInterface>} a promise that resolves to a glossary schema export object
    */
   exportGlossarySchemas(
     options?: GlossarySchemaExportOptions,
-    objectType?: GlossaryObjectType
+    objectType?: GlossaryObjectType,
+    resultCallback?: ResultCallback<GlossarySchemaExportInterface>
   ): Promise<GlossarySchemaExportInterface>;
   /**
    * Update glossary schema
@@ -118,7 +120,7 @@ export type Glossary = {
    * @throws {FrodoError} If the glossary schema id is not one name (it is empty, `.` or `..`, or holds a slash, a backslash, `?`, `#`, `%`, a control character or a lone surrogate, or starts or ends with a blank). Nothing is requested then.
    */
   deleteGlossarySchema(
-    glossaryId: string
+    glossaryId: string,
   ): Promise<GlossarySchemaItemSkeleton<any>>;
   /**
    * Delete glossary schema by its name and object type
@@ -129,7 +131,7 @@ export type Glossary = {
    */
   deleteGlossarySchemaByName(
     glossaryName: string,
-    objectType?: GlossaryObjectType
+    objectType?: GlossaryObjectType,
   ): Promise<GlossarySchemaItemSkeleton<any>>;
   /**
    * Delete glossary schemas
@@ -197,11 +199,13 @@ export default (state: State): Glossary => {
     },
     exportGlossarySchemas(
       options: GlossarySchemaExportOptions = { includeInternal: false },
-      objectType?: GlossaryObjectType
+      objectType?: GlossaryObjectType,
+      resultCallback: ResultCallback<GlossarySchemaExportInterface> = void 0
     ): Promise<GlossarySchemaExportInterface> {
       return exportGlossarySchemas({
         options,
         objectType,
+        resultCallback,
         state,
       });
     },
@@ -234,7 +238,7 @@ export default (state: State): Glossary => {
       });
     },
     deleteGlossarySchema(
-      glossaryId: string
+      glossaryId: string,
     ): Promise<GlossarySchemaItemSkeleton<any>> {
       return deleteGlossarySchema({
         glossaryId,
@@ -243,7 +247,7 @@ export default (state: State): Glossary => {
     },
     deleteGlossarySchemaByName(
       glossaryName: string,
-      objectType?: GlossaryObjectType
+      objectType?: GlossaryObjectType,
     ): Promise<GlossarySchemaItemSkeleton<any>> {
       return deleteGlossarySchemaByName({
         glossaryName,
@@ -253,7 +257,7 @@ export default (state: State): Glossary => {
     },
     deleteGlossarySchemas(
       objectType?: GlossaryObjectType,
-      resultCallback: ResultCallback<GlossarySchemaItemSkeleton<any>> = void 0
+      resultCallback?: ResultCallback<GlossarySchemaItemSkeleton<any>>
     ): Promise<GlossarySchemaItemSkeleton<any>[]> {
       return deleteGlossarySchemas({
         objectType,
@@ -513,15 +517,18 @@ export async function exportGlossarySchemaByName({
  * Export all glossary schemas
  * @param {GlossarySchemaExportOptions} options export options
  * @param {GlossaryObjectType} objectType the glossary schema object type
+ * @param {ResultCallback} resultCallback Optional callback to process individual results
  * @returns {Promise<GlossarySchemaExportInterface>} a promise that resolves to a glossary schema export object
  */
 export async function exportGlossarySchemas({
   options = { includeInternal: false },
   objectType,
+  resultCallback = void 0,
   state,
 }: {
   options?: GlossarySchemaExportOptions;
   objectType?: GlossaryObjectType;
+  resultCallback: ResultCallback<GlossarySchemaExportInterface>;
   state: State;
 }): Promise<GlossarySchemaExportInterface> {
   let indicatorId: string;
@@ -545,7 +552,12 @@ export async function exportGlossarySchemas({
         message: `Exporting glossary schema ${glossarySchema.id}...`,
         state,
       });
-      exportData.glossarySchema[glossarySchema.id] = glossarySchema;
+      //exportData.glossarySchema[glossarySchema.id] = glossarySchema;
+      const glossaryExport = await getResult(
+        resultCallback,
+        `Error exporting glossary schema ${glossarySchemas[glossarySchema.name]}`,
+        
+      )
     }
     stopProgressIndicator({
       id: indicatorId,
